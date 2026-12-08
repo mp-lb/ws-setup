@@ -1,0 +1,208 @@
+# This workstation, applied by Fitout (https://github.com/mp-lb/fitout).
+# Fitout asks which layers you want the first time it sees each one;
+# `fitout install --reselect` asks again. A `user` layer asks you to do
+# something by hand (a download); Fitout runs those first.
+
+kinds:
+  rpm: ./kinds/rpm             # GitHub release (sha256) or ~/Downloads (vendor key)
+  appimage: ./kinds/appimage   # extracted into ~/Applications
+  gsettings: ./kinds/gsettings # GNOME settings; down restores the old values
+  file: ./kinds/file           # copies a file from beside this manifest
+  package: ./kinds/package     # dnf packages
+  system-file: ./kinds/system-file  # like file, for system paths (sudo)
+  mise: ./kinds/mise           # mise itself
+  mise-tool: ./kinds/mise-tool # one tool or runtime via mise (`mise:` shorthand)
+
+layers:
+  blender:
+    name: Blender
+    url: https://www.blender.org/download/
+    linux: { flatpak: org.blender.Blender }
+
+  obs-studio:
+    name: OBS Studio
+    url: https://obsproject.com/download
+    linux: { flatpak: com.obsproject.Studio }
+
+  obsidian:
+    name: Obsidian
+    url: https://obsidian.md/download
+    linux: { flatpak: md.obsidian.Obsidian }
+
+  pinta:
+    name: Pinta
+    url: https://www.pinta-project.com/
+    linux: { flatpak: com.github.PintaProject.Pinta }
+
+  signal:
+    name: Signal
+    url: https://signal.org/download/
+    linux: { flatpak: org.signal.Signal }
+
+  spotify:
+    name: Spotify
+    url: https://www.spotify.com/download/
+    linux: { flatpak: com.spotify.Client }
+
+  1password-download:
+    name: Download 1Password
+    kind: user
+    msg: Download the Fedora .rpm from https://1password.com/downloads/linux into ~/Downloads
+    check: ls ~/Downloads/1password*.rpm
+    default: yes
+
+  # The Flatpak build is sandboxed, which limits browser integration.
+  1password:
+    name: 1Password
+    url: https://1password.com/downloads/linux
+    needs: [1password-download]
+    linux:
+      kind: rpm
+      package: 1password
+      key: https://downloads.1password.com/linux/keys/1password.asc
+      leaves: /etc/yum.repos.d/1password.repo /etc/1password /opt/1Password /var/cache/libdnf5/1password-*
+      groups: onepassword onepassword-mcp
+
+  sublime-text-download:
+    name: Download Sublime Text
+    kind: user
+    msg: Download the .rpm from https://www.sublimetext.com/download into ~/Downloads
+    check: ls ~/Downloads/sublime-text*.rpm
+    default: yes
+
+  # The Flatpak build can't reach host tools such as mise runtimes.
+  sublime-text:
+    name: Sublime Text
+    url: https://www.sublimetext.com/download
+    needs: [sublime-text-download]
+    linux:
+      kind: rpm
+      package: sublime-text
+      key: https://download.sublimetext.com/sublimehq-rpm-pub.gpg
+      leaves: /opt/sublime_text
+
+  artcraft:
+    name: ArtCraft launcher
+    url: https://getartcraft.com/apps
+    linux:
+      kind: rpm
+      package: artcraft-launcher
+      github: storytold/craft-launcher
+      tag: v*
+      asset: artcraft-launcher-*-linux-x86_64.rpm
+
+  # Its rpm's uninstall script leaves the alternative and /opt/Forum behind.
+  forum:
+    name: Forum
+    url: https://forumlabs.net/
+    linux:
+      kind: rpm
+      package: forum-desktop
+      github: mp-lb/releases
+      tag: forum-desktop-v*
+      asset: forum-linux-x86_64.rpm
+      leaves: /opt/Forum /usr/bin/forum-desktop
+      alternatives: forum-desktop
+
+  # Off until its rpm is rebuilt without build-id links: it conflicts with
+  # Forum's on /usr/lib/.build-id (see issues.md).
+  # simplkode:
+  #   name: Simplkode
+  #   url: https://simplkode.com/
+  #   linux:
+  #     kind: rpm
+  #     package: simplcode-desktop
+  #     github: mp-lb/releases
+  #     tag: simplcode-desktop-v*
+  #     asset: simplcode-linux-x86_64.rpm
+  #     leaves: /opt/Simplcode /usr/bin/simplcode-desktop
+  #     alternatives: simplcode-desktop
+
+  comfyui-download:
+    name: Download ComfyUI
+    kind: user
+    msg: Download the Linux AppImage from https://www.comfy.org/download into ~/Downloads
+    check: ls ~/Downloads/comfyui-desktop-*.AppImage
+    default: yes
+
+  comfyui:
+    name: ComfyUI
+    url: https://www.comfy.org/download
+    needs: [comfyui-download]
+    linux: { kind: appimage, from: "comfyui-desktop-*.AppImage", name: ComfyUI }
+
+  # GNOME
+  appearance:
+    kind: gsettings
+    schema: org.gnome.desktop.interface
+    set: |
+      color-scheme 'prefer-dark'
+      accent-color 'blue'
+
+  show-desktop:
+    name: Super+D shows the desktop
+    kind: gsettings
+    schema: org.gnome.desktop.wm.keybindings
+    set: show-desktop ['<Super>d']
+
+  wallpaper-files:
+    kind: file
+    src: artifacts/wallpapers/tubes
+    dest: ~/.local/share/backgrounds/tubes
+
+  wallpaper:
+    kind: gsettings
+    schema: org.gnome.desktop.background
+    needs: [wallpaper-files]
+    set: |
+      picture-uri 'file://${HOME}/.local/share/backgrounds/tubes/tubes-l.jxl'
+      picture-uri-dark 'file://${HOME}/.local/share/backgrounds/tubes/tubes-d.jxl'
+
+  fedora-logo-off:
+    name: No Fedora logo on the wallpaper
+    kind: gsettings
+    schema: org.gnome.shell
+    remove: enabled-extensions background-logo@fedorahosted.org
+
+  # The dock itself stays GNOME's default; only the pins are set.
+  dock-pins:
+    kind: gsettings
+    schema: org.gnome.shell
+    needs: [sublime-text, obsidian]
+    keep: app-picker-layout       # GNOME reorders the app grid when pins change
+    set: favorite-apps ['org.mozilla.firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'sublime_text.desktop', 'md.obsidian.Obsidian.desktop']
+
+  # Firefox: AI and VPN off, sidebar tabs, dark, new tab without shortcuts or
+  # widgets, 1Password. Prefs are set as defaults, so removing the file puts
+  # Firefox back. Takes effect when Firefox restarts.
+  firefox-policies:
+    kind: system-file
+    src: artifacts/firefox/policies.json
+    dest: /etc/firefox/policies/policies.json
+    finish: Restart Firefox, then check about:policies.
+
+  # Runtimes and CLIs, through mise. Logins are out of scope: they expire and
+  # get redone, so they aren't setup.
+  mise:
+    kind: mise
+    trusted: ~/Work
+
+  # runtimes
+  node: { mise: node@lts, needs: [mise] }
+  python: { mise: python@latest, needs: [mise] }
+  go: { mise: go@latest, needs: [mise] }
+
+  # CLIs
+  pnpm: { mise: pnpm@latest, needs: [mise, node] }
+  uv: { mise: uv@latest, needs: [mise] }
+  gh: { mise: gh@latest, needs: [mise] }
+  task: { mise: "aqua:go-task/task@latest", needs: [mise] }
+  typst: { mise: typst@latest, needs: [mise] }
+  render: { mise: "github:render-oss/cli[bin=render]@latest", needs: [mise] }
+  axiom: { mise: "github:axiomhq/cli@latest", needs: [mise] }
+  overmind: { mise: overmind@latest, needs: [mise] }
+  shellcheck: { mise: shellcheck@latest, needs: [mise] }
+  ripgrep: { mise: ripgrep@latest, needs: [mise] }
+  fd: { mise: fd@latest, needs: [mise] }
+  fzf: { mise: fzf@latest, needs: [mise] }
+  yq: { mise: yq@latest, needs: [mise] }

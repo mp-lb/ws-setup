@@ -1,0 +1,45 @@
+#!/bin/bash
+# Records the machine state layers can touch, for proving up/down reverses
+# cleanly. No sudo; reads only.
+#   bin/snapshot NAME             writes tmp/snapshots/NAME.txt
+#   diff tmp/snapshots/{before,after}.txt
+set -euo pipefail
+[ $# -eq 1 ] || { echo "Usage: $0 NAME" >&2; exit 1; }
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+out="$root/tmp/snapshots/$1.txt"
+mkdir -p "$(dirname "$out")"
+
+section() { printf '## %s\n' "$1"; }
+# Record what can be read; unreadable root-only paths must not stop it.
+set +e +o pipefail
+{
+  section "rpm -qa";            rpm -qa | sort
+  section "gpg-pubkey";         rpm -q gpg-pubkey 2>&1
+  section "/etc/yum.repos.d";   ls -A /etc/yum.repos.d
+  section "dnf5 repos.d";       ls -A /usr/share/dnf5/repos.d 2>&1
+  section "groups";             getent group | cut -d: -f1 | sort
+  section "login shell";        getent passwd "$(id -un)" | cut -d: -f7
+  section "/opt";               ls -A /opt
+  section "/etc (2 levels)";    find /etc -maxdepth 2 2>/dev/null | sort
+  section "/usr/bin links";     find /usr/bin -maxdepth 1 -type l -printf '%f -> %l\n' | sort
+  section "alternatives";       ls -A /var/lib/alternatives 2>&1
+  section "/usr/local";         find /usr/local -maxdepth 3 2>/dev/null | sort
+  section "polkit actions";     ls -A /usr/share/polkit-1/actions
+  section "applications";       ls -A /usr/share/applications
+  # Transient units (terminal windows, app launches) come and go; skip them.
+  section "systemd system";     systemctl list-unit-files --no-legend --no-pager | grep -v ' transient ' | sort
+  section "systemd user";       systemctl --user list-unit-files --no-legend --no-pager | grep -v ' transient ' | sort
+  section "flatpak remotes";    flatpak remotes --columns=name,options
+  section "flatpak installed";  flatpak list --columns=application,branch,installation | sort
+  section "gnome extensions";   gnome-extensions list 2>&1 | sort
+  section "dconf";              dconf dump / 2>&1
+  section "home: app data";     source "$root/lib/app-data.sh"; app_data_list | sort
+  section "home: rc files";     for f in ~/.zshrc ~/.zshenv ~/.bashrc ~/.bash_profile ~/.profile; do
+                                  if [ -f "$f" ]; then printf '%s %s\n' "$(sha256sum < "$f" | cut -c1-16)" "$f"; fi
+                                done
+  section "~/.local/bin";       ls -A ~/.local/bin
+  section "~/Applications";     find ~/Applications -maxdepth 1 2>/dev/null | sort
+  section "user launchers";     ls -A "${XDG_DATA_HOME:-$HOME/.local/share}/applications" 2>/dev/null
+  section "ws-setup state";     find ~/.local/state/ws-setup 2>/dev/null | sort
+} > "$out" 2>&1
+echo "Wrote $out ($(wc -l < "$out") lines)"

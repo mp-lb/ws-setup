@@ -1,0 +1,21 @@
+# Sourced by interactive zsh: prompt, plugins, aliases.
+WS_SETUP_SHELL="${${(%):-%x}:A:h}"
+
+export ZSH="$HOME/.oh-my-zsh"
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+  plugins=(git docker docker-compose)
+  source "$ZSH/oh-my-zsh.sh"
+  source "$WS_SETUP_SHELL/theme.zsh"
+fi
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+alias gpop="git reset HEAD^"
+alias gtsync="git fetch --tags && git push origin --tags"
+alias yolo="claude --dangerously-skip-permissions"
+
+# New terminal windows and tabs start in ~/Work; scripts keep their cwd.
+if [[ -o interactive && -z "${ZSH_EXECUTION_STRING+x}" && -t 0 && -d "$HOME/Work" ]]; then
+  builtin cd -- "$HOME/Work"
+fi

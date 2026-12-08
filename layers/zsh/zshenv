@@ -1,0 +1,6 @@
+# Sourced by every zsh, including scripts: tool paths only.
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh --shims)"
+fi
