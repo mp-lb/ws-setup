@@ -1,6 +1,0 @@
-# Like file, for system paths: copies with sudo. Down puts back whatever was
-# there (or deletes it) and removes folders it created.
-params:
-  src:  { required: true }   # relative to the manifest's folder
-  dest: { required: true }   # absolute path
-root: true

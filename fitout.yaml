@@ -3,21 +3,12 @@
 # `fitout install --reselect` asks again. A `user` layer asks you to do
 # something by hand (a download); Fitout runs those first.
 
+# Recipes specific to this setup. Generic kinds (package, file, gsettings,
+# mise, npm, rpm, ...) come from Fitout's kind registry.
 kinds:
-  rpm: ./kinds/rpm             # GitHub release (sha256) or ~/Downloads (vendor key)
-  appimage: ./kinds/appimage   # extracted into ~/Applications
-  gsettings: ./kinds/gsettings # GNOME settings; down restores the old values
-  file: ./kinds/file           # copies a file from beside this manifest
-  package: ./kinds/package     # dnf packages
-  system-file: ./kinds/system-file  # like file, for system paths (sudo)
-  mise: ./kinds/mise           # mise itself
-  mise-tool: ./kinds/mise-tool # one tool or runtime via mise (`mise:` shorthand)
   github-ssh: ./kinds/github-ssh # SSH key, GitHub host keys, git over SSH
-  git-config: ./kinds/git-config # global git settings
   docker: ./kinds/docker       # Docker from Fedora's repos
   zsh: ./kinds/zsh             # zsh, Oh My Zsh and artifacts/zsh
-  npm-prefix: ./kinds/npm-prefix # one global npm prefix for every Node
-  npm: ./kinds/npm             # one global npm CLI (`npm:` shorthand)
 
 layers:
   blender:
@@ -259,3 +250,30 @@ layers:
     name: zsh (login shell, Oh My Zsh)
     kind: zsh
     config: artifacts/zsh
+
+  # Agent skills
+  clerk-skills:
+    kind: skills
+    source: clerk/skills
+    needs: [node]
+
+  forum-login:
+    name: Log in to Forum (for its skills)
+    kind: user
+    msg: In another terminal, run fm auth login
+    check: fm auth status
+    needs: [forum-cli]
+
+  forum-skills:
+    kind: forum-skills
+    store: mp-lb/skills
+    needs: [forum-login]
+
+  # Claude Code plugins for the services we use. Each asks you to sign in to
+  # its service the first time you use it.
+  claude-aws-core: { kind: claude-plugin, plugin: aws-core@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+  claude-cloudflare: { kind: claude-plugin, plugin: cloudflare@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+  claude-github: { kind: claude-plugin, plugin: github@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+  claude-mongodb-atlas: { kind: claude-plugin, plugin: mongodb-atlas@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+  claude-render: { kind: claude-plugin, plugin: render@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+  claude-vercel: { kind: claude-plugin, plugin: vercel@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
