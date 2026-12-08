@@ -1,0 +1,7 @@
+# Docker from Fedora's repos (moby-engine, compose, buildx), its service
+# enabled and you in the docker group, so docker works without sudo after a
+# logout. Down reverses each part; images and volumes are kept if there are any.
+params: {}
+requires: [dnf, rpm, systemctl, usermod, gpasswd]
+root: true
+platforms: [linux]
