@@ -49,6 +49,15 @@ fi
 [ ${#restore[@]} -eq 0 ] || echo "Bringing back: ${restore[*]}"
 
 names_before=$(rpm -qa --qf '%{NAME}\n' | sort -u)
+# Why each package is installed (User, Group, Dependency, Weak Dependency),
+# so down can mark what it reinstalls the same way. Without this, everything
+# down reinstalls counts as user-installed, and dependencies stay behind the
+# next time their apps are removed.
+dnf5 repoquery --installed --qf '%{name} %{reason}\n' 2>/dev/null | sort -u > "$st/reasons-now"
+for g in $(dnf5 group list --installed 2>/dev/null | awk 'NR>1 && $NF=="yes" {print $1}'); do
+  dnf5 group info "$g" 2>/dev/null | grep -oE '^\s*(Mandatory|Default|Optional) packages\s*:\s*\S+|^\s*:\s*\S+' |
+    awk -v g="$g" '{print $NF " " g}'
+done | sort -u > "$st/groups-now"
 [ ${#restore[@]} -eq 0 ] || fitout run -- sudo dnf install -y "${restore[@]}"
 [ ${#remove[@]} -eq 0 ] || fitout run -- sudo dnf remove -y "${remove[@]}"
 
@@ -61,4 +70,11 @@ names_before=$(rpm -qa --qf '%{NAME}\n' | sort -u)
   rpm -q "$pkg" >/dev/null 2>&1 || echo "$pkg"
 done > "$st/removed-packages.new"
 mv "$st/removed-packages.new" "$st/removed-packages"
+# Keep the first recorded reason (and group) for each removed package.
+touch "$st/reasons" "$st/groups"
+while read -r pkg; do
+  grep -q "^$pkg " "$st/reasons" || grep "^$pkg " "$st/reasons-now" >> "$st/reasons" || true
+  grep -q "^$pkg " "$st/groups" || grep "^$pkg " "$st/groups-now" >> "$st/groups" || true
+done < "$st/removed-packages"
+rm -f "$st/reasons-now" "$st/groups-now"
 echo "Removed so far: $(wc -l < "$st/removed-packages") package(s)."

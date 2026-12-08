@@ -23,7 +23,8 @@ for layer in "$@"; do
   out=tmp/prove/$layer
   rm -rf "$out"; mkdir -p "$out"
   echo "=== $layer"
-  if [ -f "$HOME/.local/state/fitout/layers/$layer/.fitout/record.yaml" ]; then
+  state=$("$fitout" status -f fitout.yaml </dev/null 2>/dev/null | awk -v l="$layer" '$1 == l {print $NF}')
+  if [ "$state" = up ]; then
     snap up
     run uninstall --only "$layer" > "$out/down.log" 2>&1 || { echo "  down FAILED, see $out/down.log"; continue; }
     snap down
