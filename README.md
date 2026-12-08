@@ -1,33 +1,29 @@
 # ws-setup
 
 Workstation setup for Fedora, built on
-[Fitout](https://github.com/mp-lb/fitout). Every change must be reversible
-back to vanilla Fedora; `howto.md` has the rules and how to prove a layer.
+[Fitout](https://github.com/mp-lb/fitout). Every change is reversible back to
+vanilla Fedora; `howto.md` has the rules and how to prove a layer.
+
+```bash
+./setup.sh                 # everything: installs Fitout, asks once, runs unattended
+./setup.sh --dry-run       # the plan only
+fitout uninstall -f fitout.yaml --only forum
+fitout status -f fitout.yaml
+bin/snapshot <name>        # record machine state, to diff before and after
+```
 
 | Part | What |
 |---|---|
-| `fitout.yaml` | The manifest: Flatpaks, rpm apps, AppImages, the downloads they need |
-| `kinds/` | Custom Fitout kinds: `rpm` (GitHub release or ~/Downloads, verified), `appimage` |
-| `layers/` | What Fitout doesn't cover yet, each with `up.sh` and `down.sh` |
-| `bin/snapshot` | Record machine state, for diffing before and after |
+| `fitout.yaml` | Every layer: apps (Flatpak, rpm, AppImage), mise runtimes and CLIs, npm CLIs, cloud CLIs, coding agents with skills and plugins, Docker, zsh, GNOME settings, wallpaper, dock pins, the Firefox policy, git over SSH |
+| `kinds/` | Recipes specific to this setup: `docker`, `github-ssh`, `zsh`, `gnome-apps`. Generic kinds (package, file, gsettings, mise, npm, rpm, ...) come from Fitout's kind registry |
+| `artifacts/` | Files layers copy or read: wallpaper, AWS profiles, Firefox policy, zsh config, the GNOME app allowlist |
+| `bin/snapshot` | Machine state for proving a layer |
 
-```bash
-fitout install -f fitout.yaml           # plan, ask once, bring layers up
-fitout uninstall -f fitout.yaml --only forum
-fitout status -f fitout.yaml
-layers/choose.sh                        # the remaining script layers
-bin/snapshot <name>
-```
+Logins are out of scope (they expire and get redone): `gh`, `aws sso login`,
+`gcloud auth login`, `fm auth login` and Codex are yours to run. A run says at
+the end if something's left for you, like adding your SSH key to GitHub.
 
-Until the new Fitout is released, run it from `~/Work/fitout/bin/fitout`.
-
-## Script layers left
-
-| Layer | What |
-|---|---|
-| `gnome-apps` | Removes Fedora's GNOME apps not on `artifacts/gnome-apps/allowlist.txt` |
-| `mise` | mise and global runtimes (Go for now); becomes Fitout's mise kinds |
-| `zsh` | zsh, Oh My Zsh, prompt and aliases; makes zsh the login shell. Not run yet |
-| `gnome-settings` | Draft, not runnable yet: GNOME preferences under review |
+Until Fitout 1.0 is released, run with the local build:
+`FITOUT=~/Work/fitout/bin/fitout FITOUT_KINDS=~/Work/fitout/kinds ./setup.sh`.
 
 `issues.md` tracks problems and Fitout proposals.

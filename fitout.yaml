@@ -9,6 +9,7 @@ kinds:
   github-ssh: ./kinds/github-ssh # SSH key, GitHub host keys, git over SSH
   docker: ./kinds/docker       # Docker from Fedora's repos
   zsh: ./kinds/zsh             # zsh, Oh My Zsh and artifacts/zsh
+  gnome-apps: ./kinds/gnome-apps # prune the app grid to an allowlist
 
 layers:
   blender:
@@ -129,6 +130,11 @@ layers:
     linux: { kind: appimage, from: "comfyui-desktop-*.AppImage", name: ComfyUI }
 
   # GNOME
+  gnome-apps:
+    name: Remove Fedora apps not on artifacts/gnome-apps/allowlist.txt
+    kind: gnome-apps
+    allowlist: artifacts/gnome-apps/allowlist.txt
+
   appearance:
     kind: gsettings
     schema: org.gnome.desktop.interface
@@ -189,7 +195,10 @@ layers:
   # runtimes
   node: { mise: node@lts, needs: [mise] }
   python: { mise: python@latest, needs: [mise] }
-  go: { mise: go@latest, needs: [mise] }
+  go:
+    mise: go@latest
+    needs: [mise]
+    cleanup: [~/go, ~/.cache/go-build]   # module and build caches
 
   # CLIs
   pnpm: { mise: pnpm@latest, needs: [mise, node] }

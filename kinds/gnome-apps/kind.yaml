@@ -1,0 +1,9 @@
+# Removes every Fedora app in the GNOME app grid that isn't on an allowlist,
+# and brings back removed apps that have since been added to it. Stops before
+# changing anything if dnf would also remove a protected package. Down
+# reinstalls everything it removed, dependencies included.
+params:
+  allowlist: { required: true }   # file beside the manifest, one package per line
+requires: [dnf, rpm]
+root: true
+platforms: [linux]
