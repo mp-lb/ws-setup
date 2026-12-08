@@ -1,0 +1,7 @@
+# Higher inotify limits (file watchers in dev servers and editors), and
+# systemd-oomd killing the biggest swap user in your session instead of the
+# desktop freezing. Down removes both files and puts the live limits back.
+params: {}
+requires: [sysctl, systemctl]
+root: true
+platforms: [linux]
