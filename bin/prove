@@ -1,0 +1,52 @@
+#!/bin/bash
+# Proves layers one at a time: snapshot, change, snapshot, change back,
+# snapshot, and saves the diffs in tmp/prove/<layer>/.
+#   A layer that is down: up then down; down.diff must be empty.
+#   A layer that is up:   down then up; up.diff must be empty, and
+#                         removed.diff shows everything the layer adds.
+# Asks for the admin password once, at the start.
+#   bin/prove system-tuning vim voxtype
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+fitout=${FITOUT:-$HOME/Work/fitout/bin/fitout}
+[ $# -gt 0 ] || { echo "usage: bin/prove LAYER..." >&2; exit 1; }
+
+sudo -v
+while true; do sudo -n true; sleep 50; done 2>/dev/null &
+keepalive=$!
+trap 'kill $keepalive 2>/dev/null' EXIT
+
+snap() { bin/snapshot "prove-$1" >/dev/null; cp "tmp/snapshots/prove-$1.txt" "$out/$1.txt"; }
+run() { "$fitout" "$@" --yes -f fitout.yaml </dev/null; }
+
+for layer in "$@"; do
+  out=tmp/prove/$layer
+  rm -rf "$out"; mkdir -p "$out"
+  echo "=== $layer"
+  if [ -f "$HOME/.local/state/fitout/layers/$layer/.fitout/record.yaml" ]; then
+    snap up
+    run uninstall --only "$layer" > "$out/down.log" 2>&1 || { echo "  down FAILED, see $out/down.log"; continue; }
+    snap down
+    run install --only "$layer" > "$out/up.log" 2>&1 || { echo "  up FAILED, see $out/up.log"; continue; }
+    snap reup
+    diff "$out/up.txt" "$out/down.txt" > "$out/removed.diff" || true
+    if diff "$out/up.txt" "$out/reup.txt" > "$out/up.diff"; then
+      echo "  down then up: back to identical ($(grep -c '^[<>]' "$out/removed.diff") lines removed and restored)"
+    else
+      echo "  down then up: DIFFERS, see $out/up.diff"
+    fi
+  else
+    snap before
+    run install --only "$layer" > "$out/up.log" 2>&1 || { echo "  up FAILED, see $out/up.log"; continue; }
+    snap up
+    run uninstall --only "$layer" > "$out/down.log" 2>&1 || { echo "  down FAILED, see $out/down.log"; continue; }
+    snap down
+    diff "$out/before.txt" "$out/up.txt" > "$out/added.diff" || true
+    if diff "$out/before.txt" "$out/down.txt" > "$out/down.diff"; then
+      echo "  up then down: back to identical ($(grep -c '^[<>]' "$out/added.diff") lines added and removed)"
+    else
+      echo "  up then down: DIFFERS, see $out/down.diff"
+    fi
+    run install --only "$layer" > "$out/reup.log" 2>&1 || echo "  final up FAILED, see $out/reup.log"
+  fi
+done
