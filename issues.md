@@ -81,6 +81,28 @@ remote and `selection.yaml`. A future `fitout uninstall` is just:
 
 ## Fitout proposals
 
+### dnf installs can upgrade what's already there
+
+Installing `vim-enhanced` upgraded `vim-minimal` and `vim-data` (9.2.1129 to
+9.2.1302) to keep versions in step. Down removed what it added but can't
+downgrade those, and the old version may be gone from the repos. Found with
+`bin/prove vim`. The `package` kind now names such upgrades at the end of the
+run. Any dnf run also cancels an offline update GNOME Software has queued
+("Pending offline transaction has been invalidated"); it reschedules itself.
+
+### Output that's fun and satisfying
+
+Fitout's output today is plain `fmt.Fprintf` scattered through the plan,
+execute and status code. Make it a pleasure to watch, the way Zapper's is.
+Follow Zapper's design (mp-lb/zapper, `docs/tech/output.md`): every command
+produces one structured result, and rendering is separate from logic.
+Human text, `--json` and any future stream are all renderings of the same
+data. Its renderers live in `packages/sdk/src/ui/` (`renderer.ts`,
+`commandResultRenderer.ts`, `serviceActionEventRenderer.ts`), with a theme
+that styles them. For Fitout: plan, step events (start, done, failed,
+skipped), finish messages and status become data; one renderer and theme
+turn them into the terminal view, and `--json` comes for free.
+
 ### Built-in docs for agents (and people)
 
 The rules for writing and running a setup belong in Fitout, shipped inside

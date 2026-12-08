@@ -307,4 +307,4 @@ layers:
       kind: rpm
       package: voxtype
       github: peteonrails/voxtype
-      asset: voxtype-*-x86_64.rpm
+      asset: voxtype-*.x86_64.rpm
