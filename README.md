@@ -24,6 +24,6 @@ Logins are out of scope (they expire and get redone): `gh`, `aws sso login`,
 the end if something's left for you, like adding your SSH key to GitHub.
 
 Until Fitout 1.0 is released, run the local build directly:
-`FITOUT_KINDS=~/Work/fitout/kinds ~/Work/fitout/bin/fitout install -f fitout.yaml`.
+`~/Work/fitout/bin/fitout install -f fitout.yaml`. Kinds come from the registry on GitHub; `FITOUT_KINDS=~/Work/fitout/kinds` tests local changes to them.
 
 `issues.md` tracks problems and Fitout proposals.
