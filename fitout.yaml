@@ -13,6 +13,7 @@ kinds:
   mise: ./kinds/mise           # mise itself
   mise-tool: ./kinds/mise-tool # one tool or runtime via mise (`mise:` shorthand)
   github-ssh: ./kinds/github-ssh # SSH key, GitHub host keys, git over SSH
+  git-config: ./kinds/git-config # global git settings
 
 layers:
   blender:
@@ -213,3 +214,9 @@ layers:
   github-ssh:
     name: GitHub over SSH
     kind: github-ssh
+
+  git-identity:
+    kind: git-config
+    set: |
+      user.name Felix Sebastian
+      user.email felix@mp-lb.dev
