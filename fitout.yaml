@@ -165,9 +165,11 @@ layers:
   dock-pins:
     kind: gsettings
     schema: org.gnome.shell
-    needs: [sublime-text, obsidian]
+    needs: [forum]
     keep: app-picker-layout       # GNOME reorders the app grid when pins change
-    set: favorite-apps ['org.mozilla.firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'sublime_text.desktop', 'md.obsidian.Obsidian.desktop']
+    # Simplkode shows once it's installed (GNOME skips pins it can't find).
+    # TODO: check the launcher name after the next Simplkode release.
+    set: favorite-apps ['org.mozilla.firefox.desktop', 'simplcode-desktop.desktop', 'forum-desktop.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop']
 
   # Firefox: AI and VPN off, sidebar tabs, dark, new tab without shortcuts or
   # widgets, 1Password. Prefs are set as defaults, so removing the file puts

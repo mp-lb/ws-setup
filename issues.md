@@ -61,6 +61,9 @@ remote and `selection.yaml`. A future `fitout uninstall` is just:
   build-id links (rpmbuild define `_build_id_links none`, passed through
   electron-builder's rpm options). Found 2026-12-09; it also blocked
   ArtCraft, which was in the same transaction.
+  Simplkode fix: mp-lb/simplcode#1 (`rpm.fpm`). The shared fix for every
+  ArcNet app belongs in `desktopBuildPlan.ts` in mp-lb/tools. Once released:
+  uncomment the simplkode layer and check its launcher name for dock-pins.
 
 - **Uninstalling leaves the `update-alternatives` entry behind.** The
   electron-builder uninstall script runs
