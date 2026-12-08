@@ -23,7 +23,7 @@ Logins are out of scope (they expire and get redone): `gh`, `aws sso login`,
 `gcloud auth login`, `fm auth login` and Codex are yours to run. A run says at
 the end if something's left for you, like adding your SSH key to GitHub.
 
-Until Fitout 1.0 is released, run with the local build:
-`FITOUT=~/Work/fitout/bin/fitout FITOUT_KINDS=~/Work/fitout/kinds ./setup.sh`.
+Until Fitout 1.0 is released, run the local build directly:
+`FITOUT_KINDS=~/Work/fitout/kinds ~/Work/fitout/bin/fitout install -f fitout.yaml`.
 
 `issues.md` tracks problems and Fitout proposals.
