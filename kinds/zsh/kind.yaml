@@ -1,0 +1,8 @@
+# zsh as the login shell, with Oh My Zsh and config from beside the manifest.
+# ~/.zshrc and ~/.zshenv get a marked block that sources the config, so edits
+# to it apply at once. Down removes exactly what up added.
+params:
+  config: { required: true }   # folder with zshrc and zshenv, relative to the manifest
+requires: [git, getent, usermod]
+root: true
+platforms: [linux]

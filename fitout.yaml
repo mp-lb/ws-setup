@@ -15,6 +15,9 @@ kinds:
   github-ssh: ./kinds/github-ssh # SSH key, GitHub host keys, git over SSH
   git-config: ./kinds/git-config # global git settings
   docker: ./kinds/docker       # Docker from Fedora's repos
+  zsh: ./kinds/zsh             # zsh, Oh My Zsh and artifacts/zsh
+  npm-prefix: ./kinds/npm-prefix # one global npm prefix for every Node
+  npm: ./kinds/npm             # one global npm CLI (`npm:` shorthand)
 
 layers:
   blender:
@@ -219,6 +222,16 @@ layers:
     dest: ~/.aws/config
   gcloud: { mise: gcloud@latest, needs: [mise, python] }
 
+  # Global npm CLIs, in one prefix so `npm link` checkouts survive Node upgrades
+  npm-prefix: { kind: npm-prefix, needs: [node] }
+  forum-cli: { npm: "@mp-lb/forum-cli", needs: [npm-prefix] }
+  zapper: { npm: "@mp-lb/zapper", needs: [npm-prefix] }
+  pm2: { npm: pm2, needs: [npm-prefix] }
+  clerk: { npm: clerk, needs: [npm-prefix] }
+  vercel: { npm: vercel, needs: [npm-prefix] }
+  eas-cli: { npm: eas-cli, needs: [npm-prefix] }
+  cf: { npm: cf, needs: [npm-prefix] }
+
   # Coding agents
   codex: { mise: codex@latest, needs: [mise] }
   agy:
@@ -241,3 +254,8 @@ layers:
   docker:
     name: Docker (moby-engine, compose, buildx)
     kind: docker
+
+  zsh:
+    name: zsh (login shell, Oh My Zsh)
+    kind: zsh
+    config: artifacts/zsh
