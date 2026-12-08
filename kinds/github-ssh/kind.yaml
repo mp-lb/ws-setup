@@ -1,0 +1,7 @@
+# git with GitHub over SSH: a key (made if missing), GitHub's host keys (from
+# its API over HTTPS, so no fingerprint prompt) and git rewriting
+# https://github.com/ to SSH. Adding the key to your account is the one manual
+# part; it comes at the end of the run. Down removes only what up added.
+params:
+  key: { default: ~/.ssh/id_ed25519 }
+requires: [ssh, ssh-keygen, curl, python3, git]
