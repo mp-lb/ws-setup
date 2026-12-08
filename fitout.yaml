@@ -15,32 +15,32 @@ layers:
   blender:
     name: Blender
     url: https://www.blender.org/download/
-    linux: { flatpak: org.blender.Blender }
+    linux: { kind: flatpak, id: org.blender.Blender }
 
   obs-studio:
     name: OBS Studio
     url: https://obsproject.com/download
-    linux: { flatpak: com.obsproject.Studio }
+    linux: { kind: flatpak, id: com.obsproject.Studio }
 
   obsidian:
     name: Obsidian
     url: https://obsidian.md/download
-    linux: { flatpak: md.obsidian.Obsidian }
+    linux: { kind: flatpak, id: md.obsidian.Obsidian }
 
   pinta:
     name: Pinta
     url: https://www.pinta-project.com/
-    linux: { flatpak: com.github.PintaProject.Pinta }
+    linux: { kind: flatpak, id: com.github.PintaProject.Pinta }
 
   signal:
     name: Signal
     url: https://signal.org/download/
-    linux: { flatpak: org.signal.Signal }
+    linux: { kind: flatpak, id: org.signal.Signal }
 
   spotify:
     name: Spotify
     url: https://www.spotify.com/download/
-    linux: { flatpak: com.spotify.Client }
+    linux: { kind: flatpak, id: com.spotify.Client }
 
   1password-download:
     name: Download 1Password
@@ -193,53 +193,53 @@ layers:
     trusted: ~/Work
 
   # runtimes
-  node: { mise: node@lts, needs: [mise] }
-  python: { mise: python@latest, needs: [mise] }
+  node: { kind: mise-tool, tool: node@lts }
+  python: { kind: mise-tool, tool: python@latest }
   go:
-    mise: go@latest
-    needs: [mise]
+    kind: mise-tool
+    tool: go@latest
     cleanup: [~/go, ~/.cache/go-build]   # module and build caches
 
   # CLIs
-  pnpm: { mise: pnpm@latest, needs: [mise, node] }
-  uv: { mise: uv@latest, needs: [mise] }
-  gh: { mise: gh@latest, needs: [mise] }
-  task: { mise: "aqua:go-task/task@latest", needs: [mise] }
-  typst: { mise: typst@latest, needs: [mise] }
-  render: { mise: "github:render-oss/cli[bin=render]@latest", needs: [mise] }
-  axiom: { mise: "github:axiomhq/cli@latest", needs: [mise] }
-  overmind: { mise: overmind@latest, needs: [mise] }
-  shellcheck: { mise: shellcheck@latest, needs: [mise] }
-  ripgrep: { mise: ripgrep@latest, needs: [mise] }
-  fd: { mise: fd@latest, needs: [mise] }
-  fzf: { mise: fzf@latest, needs: [mise] }
-  yq: { mise: yq@latest, needs: [mise] }
+  pnpm: { kind: mise-tool, tool: pnpm@latest, needs: [node] }
+  uv: { kind: mise-tool, tool: uv@latest }
+  gh: { kind: mise-tool, tool: gh@latest }
+  task: { kind: mise-tool, tool: "aqua:go-task/task@latest" }
+  typst: { kind: mise-tool, tool: typst@latest }
+  render: { kind: mise-tool, tool: "github:render-oss/cli[bin=render]@latest" }
+  axiom: { kind: mise-tool, tool: "github:axiomhq/cli@latest" }
+  overmind: { kind: mise-tool, tool: overmind@latest }
+  shellcheck: { kind: mise-tool, tool: shellcheck@latest }
+  ripgrep: { kind: mise-tool, tool: ripgrep@latest }
+  fd: { kind: mise-tool, tool: fd@latest }
+  fzf: { kind: mise-tool, tool: fzf@latest }
+  yq: { kind: mise-tool, tool: yq@latest }
 
   # Cloud CLIs. Logging in (aws sso login, gcloud auth login) is up to you.
-  aws: { mise: aws-cli@latest, needs: [mise] }
+  aws: { kind: mise-tool, tool: aws-cli@latest }
   aws-config:
     name: AWS profiles (SSO, no secrets)
     kind: file
     src: artifacts/aws/config
     dest: ~/.aws/config
-  gcloud: { mise: gcloud@latest, needs: [mise, python] }
+  gcloud: { kind: mise-tool, tool: gcloud@latest, needs: [python] }
 
   # Global npm CLIs, in one prefix so `npm link` checkouts survive Node upgrades
   npm-prefix: { kind: npm-prefix, needs: [node] }
-  forum-cli: { npm: "@mp-lb/forum-cli", needs: [npm-prefix] }
-  zapper: { npm: "@mp-lb/zapper", needs: [npm-prefix] }
-  pm2: { npm: pm2, needs: [npm-prefix] }
-  clerk: { npm: clerk, needs: [npm-prefix] }
-  vercel: { npm: vercel, needs: [npm-prefix] }
-  eas-cli: { npm: eas-cli, needs: [npm-prefix] }
-  cf: { npm: cf, needs: [npm-prefix] }
+  forum-cli: { kind: npm, package: "@mp-lb/forum-cli" }
+  zapper: { kind: npm, package: "@mp-lb/zapper" }
+  pm2: { kind: npm, package: pm2 }
+  clerk: { kind: npm, package: clerk }
+  vercel: { kind: npm, package: vercel }
+  eas-cli: { kind: npm, package: eas-cli }
+  cf: { kind: npm, package: cf }
 
   # Coding agents
-  codex: { mise: codex@latest, needs: [mise] }
+  codex: { kind: mise-tool, tool: codex@latest }
   agy:
     name: Antigravity CLI
-    mise: agy@latest
-    needs: [mise]
+    kind: mise-tool
+    tool: agy@latest
 
   # git with GitHub over SSH. Adding the key to your account is the one manual
   # step; the run ends by saying so if it's needed.
