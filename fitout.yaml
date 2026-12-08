@@ -288,3 +288,37 @@ layers:
   claude-mongodb-atlas: { kind: claude-plugin, plugin: mongodb-atlas@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
   claude-render: { kind: claude-plugin, plugin: render@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
   claude-vercel: { kind: claude-plugin, plugin: vercel@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+
+  # System tuning: limits for file watchers (dev servers, editors), and the
+  # memory watchdog killing the biggest swap user instead of freezing.
+  inotify-limits:
+    tags: [system-tuning]
+    kind: sysctl
+    set: |
+      fs.inotify.max_user_watches 524288
+      fs.inotify.max_user_instances 1024
+
+  memory-watchdog:
+    name: systemd-oomd kills the biggest swap user in a session
+    tags: [system-tuning]
+    kind: systemd-dropin
+    unit: user@.service
+    content: |
+      [Service]
+      ManagedOOMSwap=kill
+    finish: Log out and back in for the memory watchdog to cover your session.
+
+  vim:
+    kind: package
+    names: vim-enhanced
+
+  # Voxtype: local dictation, from upstream's signed rpm. Our changes (config,
+  # model, shortcut, bubble extension) live in your home folder, so updates
+  # never reset them.
+  voxtype:
+    url: https://github.com/peteonrails/voxtype
+    linux:
+      kind: rpm
+      package: voxtype
+      github: peteonrails/voxtype
+      asset: voxtype-*-x86_64.rpm
