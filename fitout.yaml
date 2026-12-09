@@ -264,6 +264,13 @@ layers:
 
   # Global npm CLIs, in one prefix so `npm link` checkouts survive Node upgrades
   npm-prefix: { kind: npm-prefix, needs: [node] }
+  # mise and npm tools on PATH in bash too (text logins, scripts).
+  bash-path:
+    name: Tool paths for bash
+    kind: file
+    src: artifacts/bash/path.sh
+    dest: ~/.bashrc.d/ws-setup-path.sh
+    needs: [mise, npm-prefix]
   forum-cli: { kind: npm, package: "@mp-lb/forum-cli" }
   zapper: { kind: npm, package: "@mp-lb/zapper" }
   arcnet: { kind: npm, package: "@mp-lb/arcnet" }

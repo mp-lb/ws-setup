@@ -1,6 +1,9 @@
 # Sourced by every zsh, including scripts: tool paths only.
 typeset -U path PATH
 path=("$HOME/.local/bin" $path)
+# Global npm CLIs (npm-prefix). Graphical sessions also get this from
+# environment.d; text logins and scripts don't.
+[[ -d "$HOME/.local/share/npm-global/bin" ]] && path=("$HOME/.local/share/npm-global/bin" $path)
 if (( $+commands[mise] )); then
   eval "$(mise activate zsh --shims)"
 fi
