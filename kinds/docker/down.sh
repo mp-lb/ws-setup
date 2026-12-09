@@ -28,4 +28,4 @@ while read -r d; do
   fi
   if sudo test -e "$d"; then fitout run -- sudo rm -rf -- "$d"; fi
 done < "$st/absent-dirs"
-if [ -f "$st/added-to-group" ]; then fitout finish --logout "Log out and back in to leave the docker group."; fi
+if [ -f "$st/added-to-group" ]; then fitout finish --restart "Restart to leave the docker group."; fi

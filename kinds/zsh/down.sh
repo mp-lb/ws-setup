@@ -5,7 +5,7 @@ user=$(id -un)
 prev=$(cat "$st/previous-shell" 2>/dev/null || true)
 if [ -n "$prev" ] && [ "$(getent passwd "$user" | cut -d: -f7)" != "$prev" ]; then
   fitout run -- sudo usermod --shell "$prev" "$user"
-  fitout finish --logout "Log out and back in to get your previous login shell back."
+  fitout finish --restart "Restart to get your previous login shell back."
 fi
 for f in zshrc zshenv; do
   rc="$HOME/.$f"
