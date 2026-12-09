@@ -11,6 +11,7 @@ baobab
 gnome-logs
 gnome-text-editor
 gnome-calculator
+gnome-boxes
 gnome-characters
 gnome-font-viewer
 
