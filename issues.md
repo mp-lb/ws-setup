@@ -90,6 +90,29 @@ downgrade those, and the old version may be gone from the repos. Found with
 run. Any dnf run also cancels an offline update GNOME Software has queued
 ("Pending offline transaction has been invalidated"); it reschedules itself.
 
+### The app-data question on uninstall is confusing
+
+Seen in the big test: one "<long layer name>: app data created since it went
+up: ... Delete it too? [y/N]" per layer, six in a row. Problems: "it" reads as
+the files; long names make run-on sentences; it lists paths the layer's own
+down removes anyway (zsh's `.oh-my-zsh`, `.zshrc`, `.zshenv`;
+voxtype-config's `~/.config/voxtype`); and it guesses the owner by folder name
+(`~/.config/systemd`, made by voxtype-autostart, shown under System tuning).
+Cause of the wrong matches: `offerAppData` (internal/apply/PlanUninstall.go)
+keeps new top-level entries of ~/.config, ~/.cache, ~/.local/share,
+~/.local/state, ~/.var/app and home dot-files whose name contains the id, the
+package/id/tool param, or any word of the display name. Display-name words are
+prose ("System" matches systemd; "to", "the" match almost anything): match on
+the id and package only.
+Fix: one question for the whole run, listing only what down will leave
+(leave out paths in the layer's records and anything another layer owns),
+with short layer ids:
+
+    Uninstall keeps files these apps made while installed (history, settings, logins):
+      zsh       ~/.zsh_history
+      voxtype   ~/.local/state/voxtype
+    Delete these too? [y/N]
+
 ### Output that's fun and satisfying
 
 Fitout's output today is plain `fmt.Fprintf` scattered through the plan,
