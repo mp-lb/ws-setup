@@ -58,7 +58,6 @@ layers:
     kind: user
     msg: Download the Fedora .rpm from https://1password.com/downloads/linux into ~/Downloads
     check: ls ~/Downloads/1password*.rpm
-    default: yes
 
   # The Flatpak build is sandboxed, which limits browser integration.
   1password:
@@ -77,7 +76,6 @@ layers:
     kind: user
     msg: Download the .rpm from https://www.sublimetext.com/download into ~/Downloads
     check: ls ~/Downloads/sublime-text*.rpm
-    default: yes
 
   # The Flatpak build can't reach host tools such as mise runtimes.
   sublime-text:
@@ -132,7 +130,6 @@ layers:
     kind: user
     msg: Download the Linux AppImage from https://www.comfy.org/download into ~/Downloads
     check: ls ~/Downloads/comfyui-desktop-*.AppImage
-    default: yes
 
   comfyui:
     name: ComfyUI
