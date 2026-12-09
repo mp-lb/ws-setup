@@ -2,7 +2,8 @@
 
 Workstation setup for Fedora, built on
 [Fitout](https://github.com/mp-lb/fitout). Every change is reversible back to
-vanilla Fedora; `howto.md` has the rules and how to prove a layer.
+vanilla Fedora; Fitout's [spec](https://github.com/mp-lb/fitout/blob/main/docs/spec.md)
+has the rules ("The layer contract", "What down removes").
 
 ```bash
 ./setup.sh                 # everything: installs Fitout, asks once, runs unattended
@@ -33,7 +34,7 @@ fitout.yaml`. Kinds come from the registry on GitHub;
 
 ## When to prove
 
-(Proposed; check before relying on it.) Proving catches real bugs, but
+Proving catches real bugs, but
 proving everything every time costs more than it finds:
 
 | When | What |
@@ -44,4 +45,3 @@ proving everything every time costs more than it finds:
 | Big test (all up, all down, all up) | Before a release or a big refactor only. |
 | Steps that need sudo | Batch them into one `bin/prove` command at the end of a session. |
 
-`issues.md` tracks problems and Fitout proposals.
