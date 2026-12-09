@@ -1,28 +1,24 @@
-# ws-setup agent notes
+# ws-setup
 
-Read `README.md` first: it covers the parts of this repo and its commands.
+`README.md` describes this repo and its commands. Fitout's own docs are built
+in: `fitout docs`.
 
-## Making a change
+## Conventions
 
-1. Add or change a layer in `fitout.yaml`. Use a generic kind from Fitout's
-   registry where one fits; write a kind in `kinds/` only for a recipe specific
-   to this setup. `fitout add` adds an app layer for you.
-2. Put files a layer copies or reads in `artifacts/`, refer to them relative to
-   the repo, and work out user-specific paths when the layer runs.
-3. A download that has to be done by hand gets a `user` layer that checks for
-   the file in `~/Downloads`, and the install layer `needs` it.
-4. Capture only the settings that were asked for, never a whole-machine export,
-   and leave settings outside a layer's scope untouched.
-5. Every layer must come down cleanly to vanilla Fedora: see "The layer
-   contract" in Fitout's spec.
-6. Apply it with `fitout install -f fitout.yaml --only <layer>`, then check the
-   result in a fresh shell, and in the app itself if it caches its config.
-   Prove kinds as described in "When to prove".
+- Each thing on the machine is one layer in `fitout.yaml`. Layers use generic
+  kinds from Fitout's registry; `kinds/` holds only kinds specific to this
+  setup.
+- Files that layers copy or read live in `artifacts/`, referenced relative to
+  the manifest. User-specific paths are worked out when a layer runs.
+- A download done by hand is a `user` layer that checks for the file in
+  `~/Downloads`; the layer that installs it `needs` it.
+- Comments in `fitout.yaml` say why a layer is set up or placed the way it is.
+- The repo is public, so it holds no credentials, account or machine
+  identifiers, or private or licensed assets. Those are fetched at run time
+  (fonts come from a private repo through the `fonts` kind).
 
-## What stays out
+## Applying one layer
 
-- This repo is public. No credentials, account or machine identifiers, or
-  private and licensed assets (fonts, for example, come from a private repo
-  through the `fonts` kind).
-- Logins, as the README says.
-- Config that belongs to one project lives in that project.
+```bash
+fitout install -f fitout.yaml --only <layer>
+```

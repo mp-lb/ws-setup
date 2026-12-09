@@ -31,17 +31,3 @@ the end if something's left for you, like adding your SSH key to GitHub.
 changes, run a local build instead: `~/Work/fitout/bin/fitout install -f
 fitout.yaml`. Kinds come from the registry on GitHub;
 `FITOUT_KINDS=~/Work/fitout/kinds` tests local changes to them.
-
-## When to prove
-
-Proving catches real bugs, but
-proving everything every time costs more than it finds:
-
-| When | What |
-|---|---|
-| A kind is written, or its down changes | Prove it once with `bin/prove`. A generic kind proven once covers every use. |
-| A step only changes settings in the manifest | No proof; its kind is proven. |
-| Leftover caches and runtime files | Don't chase them: declare them in `owns`, or leave them. |
-| Big test (all up, all down, all up) | Before a release or a big refactor only. |
-| Steps that need sudo | Batch them into one `bin/prove` command at the end of a session. |
-
