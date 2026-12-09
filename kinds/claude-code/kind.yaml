@@ -1,0 +1,9 @@
+# Claude Code, from Anthropic's official native installer (it verifies the
+# binary's checksum). Installs to ~/.local/bin/claude and keeps versions in
+# ~/.local/share/claude; it updates itself. Logging in is yours to do.
+params: {}
+requires: [curl, bash]
+platforms: [linux, macos]
+owns:
+  safe: [~/.local/share/claude, ~/.cache/claude, ~/.local/state/claude]
+  data: [~/.claude, ~/.claude.json]   # settings, sessions, plugins, login

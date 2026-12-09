@@ -14,6 +14,7 @@ kinds:
   keyd: ./kinds/keyd # key remaps below the desktop
   voxtype-config: ./kinds/voxtype-config # Voxtype settings
   voxtype-model: ./kinds/voxtype-model # download a Voxtype model
+  claude-code: ./kinds/claude-code # Claude Code, official installer
 
 layers:
   blender:
@@ -298,12 +299,17 @@ layers:
 
   # Claude Code plugins for the services we use. Each asks you to sign in to
   # its service the first time you use it.
-  claude-aws-core: { kind: claude-plugin, plugin: aws-core@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
-  claude-cloudflare: { kind: claude-plugin, plugin: cloudflare@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
-  claude-github: { kind: claude-plugin, plugin: github@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
-  claude-mongodb-atlas: { kind: claude-plugin, plugin: mongodb-atlas@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
-  claude-render: { kind: claude-plugin, plugin: render@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
-  claude-vercel: { kind: claude-plugin, plugin: vercel@claude-plugins-official, marketplace: anthropics/claude-plugins-official }
+  claude-code:
+    name: Claude Code
+    url: https://claude.com/claude-code
+    kind: claude-code
+
+  claude-aws-core: { kind: claude-plugin, plugin: aws-core@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
+  claude-cloudflare: { kind: claude-plugin, plugin: cloudflare@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
+  claude-github: { kind: claude-plugin, plugin: github@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
+  claude-mongodb-atlas: { kind: claude-plugin, plugin: mongodb-atlas@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
+  claude-render: { kind: claude-plugin, plugin: render@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
+  claude-vercel: { kind: claude-plugin, plugin: vercel@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
 
   system-tuning:
     name: System tuning (inotify limits, memory watchdog)
