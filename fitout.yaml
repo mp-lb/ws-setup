@@ -194,8 +194,9 @@ layers:
     # TODO: check the launcher name after the next Simplkode release.
     set: favorite-apps ['org.mozilla.firefox.desktop', 'simplcode-desktop.desktop', 'forum-desktop.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop']
 
-  # Firefox: AI and VPN off, sidebar tabs, dark, new tab without shortcuts or
-  # widgets, 1Password. Prefs are set as defaults, so removing the file puts
+  # Firefox: AI and VPN off, sidebar tabs, dark, a bare new tab (no shortcuts,
+  # widgets, weather or stories), its password manager off (1Password does
+  # that), the 1Password extension on the toolbar. Prefs are set as defaults, so removing the file puts
   # Firefox back. Takes effect when Firefox restarts.
   firefox-policies:
     kind: system-file
