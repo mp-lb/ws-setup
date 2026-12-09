@@ -202,12 +202,24 @@ layers:
   go:
     kind: mise-tool
     tool: go@latest
-    cleanup: [~/go, ~/.cache/go-build]   # module and build caches
+    owns:
+      safe: [~/go, ~/.cache/go-build, ~/.config/go]   # modules, build cache, telemetry
 
   # CLIs
   pnpm: { kind: mise-tool, tool: pnpm@latest, needs: [node] }
-  uv: { kind: mise-tool, tool: uv@latest }
-  gh: { kind: mise-tool, tool: gh@latest }
+  uv:
+    kind: mise-tool
+    tool: uv@latest
+    owns:
+      safe: [~/.cache/uv, ~/.local/share/uv]   # cache, uv-managed Pythons and tools
+
+  gh:
+    kind: mise-tool
+    tool: gh@latest
+    owns:
+      safe: [~/.cache/gh, ~/.local/state/gh]
+      data: [~/.config/gh]   # your login
+
   task: { kind: mise-tool, tool: "aqua:go-task/task@latest" }
   typst: { kind: mise-tool, tool: typst@latest }
   render: { kind: mise-tool, tool: "github:render-oss/cli[bin=render]@latest" }

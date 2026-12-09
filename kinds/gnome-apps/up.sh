@@ -78,3 +78,9 @@ while read -r pkg; do
 done < "$st/removed-packages"
 rm -f "$st/reasons-now" "$st/groups-now"
 echo "Removed so far: $(wc -l < "$st/removed-packages") package(s)."
+
+# How to undo by hand: reinstall the apps themselves (installed by you or a
+# group); their dependencies come back as dependencies.
+apps=$(awk '$2 == "User" || $2 == "Group" {print $1}' "$st/reasons" | sort -u | tr '\n' ' ')
+[ -n "$apps" ] || apps=$(sort -u "$st/removed-packages" | tr '\n' ' ')
+echo "sudo dnf install $apps" > "$st/undo.txt"

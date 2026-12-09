@@ -1,9 +1,14 @@
 # Removes every Fedora app in the GNOME app grid that isn't on an allowlist,
 # and brings back removed apps that have since been added to it. Stops before
-# changing anything if dnf would also remove a protected package. Down
-# reinstalls everything it removed, dependencies included.
+# changing anything if dnf would also remove a protected package.
+#
+# One-way: uninstall leaves the apps removed. Putting them back reliably
+# means repeating Fedora's choices (versions, dependencies and why each was
+# installed), which costs more than it's worth. Up writes the command to
+# reinstall the apps by hand into undo.txt, and uninstall prints it.
 params:
   allowlist: { required: true }   # file beside the manifest, one package per line
 requires: [dnf, rpm]
 root: true
 platforms: [linux]
+one-way: true
