@@ -18,11 +18,24 @@ kinds:
   fonts: ./kinds/fonts # fonts from a GitHub repo, with gh
   claude-code: ./kinds/claude-code # Claude Code, official installer
 
+# Asked once per machine, before anything changes (saved in
+# ~/.local/state/fitout/inputs.yaml).
+inputs:
+  device-name: { ask: "Device name (hostname)" }
+  git-name:    { ask: Name for git commits }
+  git-email:   { ask: Email for git commits }
+
 # PATH changes (environment.d), the shell and the GNOME extension only all
 # apply after a restart, so every run that changed something offers one.
 restart: true
 
 layers:
+  # The device name first: the SSH key github-ssh makes is labelled with it.
+  device-name:
+    name: Device name
+    kind: hostname
+    hostname: "{device-name}"
+
   blender:
     name: Blender
     url: https://www.blender.org/download/
@@ -273,8 +286,8 @@ layers:
   git-identity:
     kind: git-config
     set: |
-      user.name Felix Sebastian
-      user.email felix@mp-lb.dev
+      user.name {git-name}
+      user.email {git-email}
 
   docker:
     name: Docker (moby-engine, compose, buildx)
