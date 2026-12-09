@@ -15,6 +15,7 @@ kinds:
   voxtype-config: ./kinds/voxtype-config # Voxtype settings
   voxtype-model: ./kinds/voxtype-model # download a Voxtype model
   global-instructions: ./kinds/global-instructions # agent instructions from Forum
+  fonts: ./kinds/fonts # fonts from a GitHub repo, with gh
   claude-code: ./kinds/claude-code # Claude Code, official installer
 
 # PATH changes (environment.d), the shell and the GNOME extension only all
@@ -195,6 +196,14 @@ layers:
     src: artifacts/firefox/policies.json
     dest: /etc/firefox/policies/policies.json
     finish: Restart Firefox, then check about:policies.
+
+  # Folders in ~/Work: scratch space, app instances, archived projects.
+  work-folders:
+    name: ~/Work folders (_scratch, _instances, _archive)
+    kind: sh
+    up: mkdir -p ~/Work/_scratch ~/Work/_instances ~/Work/_archive
+    check: test -d ~/Work/_scratch && test -d ~/Work/_instances && test -d ~/Work/_archive
+    down: rmdir ~/Work/_scratch ~/Work/_instances ~/Work/_archive 2>/dev/null || true
 
   # Runtimes and CLIs, through mise. Logins are out of scope: they expire and
   # get redone, so they aren't setup.
@@ -435,3 +444,38 @@ layers:
   github-ssh:
     name: GitHub over SSH
     kind: github-ssh
+
+  # Log in to GitHub with gh (choose SSH and upload the key github-ssh made).
+  # After this, private repos can be fetched with no browser.
+  github-login:
+    name: Log in to GitHub (gh)
+    kind: user
+    msg: In another terminal, run gh auth login (GitHub.com, SSH, upload ~/.ssh/id_ed25519.pub)
+    check: gh auth status
+    needs: [gh, github-ssh]
+
+  # Berkeley Mono (bought, so kept in a private repo) for the terminal and
+  # Sublime Text, fetched with gh after the login.
+  berkeley-mono:
+    name: Berkeley Mono font
+    kind: fonts
+    repo: felixsebastian/ubuntu-fonts
+    files: "*/fonts/berkeley-mono/*.otf"
+    folder: berkeley-mono
+    needs: [github-login]
+
+  terminal-font:
+    name: Terminal font (Berkeley Mono)
+    kind: gsettings
+    schema: org.gnome.Ptyxis
+    set: |
+      use-system-font false
+      font-name 'Berkeley Mono 11'
+    needs: [berkeley-mono]
+
+  sublime-font:
+    name: Sublime Text font (Berkeley Mono)
+    kind: file
+    src: artifacts/sublime-text/Preferences.sublime-settings
+    dest: ~/.config/sublime-text/Packages/User/Preferences.sublime-settings
+    needs: [berkeley-mono, sublime-text]

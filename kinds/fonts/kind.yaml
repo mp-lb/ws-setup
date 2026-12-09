@@ -1,0 +1,11 @@
+# Fonts from a GitHub repo (for fonts you bought, kept in a private repo),
+# fetched with gh, so it needs a gh login. Installed for your user into
+# ~/.local/share/fonts/<folder>. Down removes that folder and the font-cache
+# files up added.
+params:
+  repo:   { required: true }  # owner/name
+  files:  { required: true }  # glob of the font files inside the repo
+  folder: { required: true }  # folder under ~/.local/share/fonts
+  ref:    {}                  # branch, tag or commit; default: the default branch
+requires: [gh, unzip, fc-cache, find, comm]
+platforms: [linux]
