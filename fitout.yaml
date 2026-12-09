@@ -14,7 +14,12 @@ kinds:
   keyd: ./kinds/keyd # key remaps below the desktop
   voxtype-config: ./kinds/voxtype-config # Voxtype settings
   voxtype-model: ./kinds/voxtype-model # download a Voxtype model
+  global-instructions: ./kinds/global-instructions # agent instructions from Forum
   claude-code: ./kinds/claude-code # Claude Code, official installer
+
+# PATH changes (environment.d), the shell and the GNOME extension only all
+# apply after a restart, so every run that changed something offers one.
+restart: true
 
 layers:
   blender:
@@ -245,6 +250,7 @@ layers:
   npm-prefix: { kind: npm-prefix, needs: [node] }
   forum-cli: { kind: npm, package: "@mp-lb/forum-cli" }
   zapper: { kind: npm, package: "@mp-lb/zapper" }
+  arcnet: { kind: npm, package: "@mp-lb/arcnet" }
   pm2: { kind: npm, package: pm2 }
   clerk: { kind: npm, package: clerk }
   vercel: { kind: npm, package: vercel }
@@ -278,19 +284,6 @@ layers:
     kind: skills
     source: clerk/skills
     needs: [node, npm-prefix]
-
-  forum-login:
-    name: Log in to Forum (for its skills)
-    kind: user
-    msg: In another terminal, run fm auth login
-    # fm auth status exits 0 even when logged out, so read what it says.
-    check: s=$(fm auth status 2>&1) && ! printf '%s' "$s" | grep -q 'Not authenticated'
-    needs: [forum-cli]
-
-  forum-skills:
-    kind: forum-skills
-    store: mp-lb/skills
-    needs: [forum-login]
 
   # Claude Code plugins for the services we use. Each asks you to sign in to
   # its service the first time you use it.
@@ -350,16 +343,25 @@ layers:
       output.shift_enter_newlines true
     needs: [voxtype, voxtype-model]
 
+  # GPU through a drop-in for the user service, not `voxtype setup gpu`,
+  # which rewrites /usr/bin/voxtype (a packaged file updates would reset).
+  voxtype-gpu:
+    name: Voxtype on the GPU (Vulkan)
+    kind: file
+    src: artifacts/voxtype/gpu.conf
+    dest: ~/.config/systemd/user/voxtype.service.d/gpu.conf
+    needs: [voxtype]
+
   voxtype-autostart:
     name: Start Voxtype at login
     kind: sh
-    up: systemctl --user enable --now voxtype
+    up: systemctl --user daemon-reload && systemctl --user enable --now voxtype
     check: systemctl --user is-enabled -q voxtype
     down: |
       systemctl --user disable --now voxtype
       rmdir ~/.config/voxtype 2>/dev/null || true
       rmdir ~/.config/systemd/user/graphical-session.target.wants ~/.config/systemd/user ~/.config/systemd 2>/dev/null || true
-    needs: [voxtype]
+    needs: [voxtype, voxtype-gpu]
 
   # Our recording bubble (GNOME Shell extension): level meter and stop button
   # while recording, then "Transcribing" and the result. Replaces Voxtype's
@@ -402,6 +404,29 @@ layers:
     add: |
       custom-keybindings /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/voxtype/
     needs: [voxtype-shortcut]
+
+  # Steps that need you come last, so the rest runs unattended: log in to
+  # Forum, then its skills install. A user step with needs keeps its place
+  # in the manifest (Fitout 1.3).
+  forum-login:
+    name: Log in to Forum (for its skills)
+    kind: user
+    msg: In another terminal, run fm auth login
+    # fm auth status exits 0 even when logged out, so read what it says.
+    check: s=$(fm auth status 2>&1) && ! printf '%s' "$s" | grep -q 'Not authenticated'
+    needs: [forum-cli]
+
+  forum-skills:
+    kind: forum-skills
+    store: mp-lb/skills
+    needs: [forum-login]
+
+  # Global instructions for Claude Code and Codex, from Forum.
+  global-instructions:
+    kind: global-instructions
+    store: mp-lb/mp-lb
+    doc: agents/global-instructions.md
+    needs: [forum-login]
 
   # Last on purpose: until now every clone (Oh My Zsh, skills, plugins) uses
   # plain HTTPS, which needs no login for public repos. From here on git uses

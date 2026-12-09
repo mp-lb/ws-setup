@@ -1,0 +1,8 @@
+# Global agent instructions from a Forum document, written to Claude Code's
+# ~/.claude/CLAUDE.md and Codex's ~/.codex/AGENTS.md. Needs a Forum login.
+# Each up fetches the current version. Down puts back the files that were
+# there before, or removes them.
+params:
+  store: { required: true }  # Forum store, e.g. mp-lb/mp-lb
+  doc:   { required: true }  # document path in the store
+requires: [cp]
