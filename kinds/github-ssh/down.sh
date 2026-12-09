@@ -9,7 +9,8 @@ if ! grep -qxF https://github.com/ "$st/old-rewrite" 2>/dev/null; then
   fitout run -- git config --global --fixed-value --unset-all "$rewrite" https://github.com/ || true
 fi
 # git leaves an empty [url ...] header behind; drop it if nothing else is in the file.
-if [ -f "$st/created-gitconfig" ] && [ -f "$HOME/.gitconfig" ] && [ -z "$(git config --global --list 2>/dev/null)" ]; then
+# Shared with other steps: an empty file is the same as none, whoever made it.
+if [ -f "$HOME/.gitconfig" ] && [ -z "$(git config --global --list 2>/dev/null)" ]; then
   fitout run -- rm -f "$HOME/.gitconfig"
 fi
 

@@ -113,6 +113,25 @@ with short layer ids:
       voxtype   ~/.local/state/voxtype
     Delete these too? [y/N]
 
+### Progress in the run output
+
+Each step prints only `==> up voxtype`, so in a 70-step run you can't tell
+how far along it is. Show the position and count, e.g.
+`==> up voxtype  [3/15]`, counting only steps that actually run (not ones
+already up and skipped). Nice to have: time per step when it ends (`done in
+2m14s`), so slow steps like gnome-apps are visible. Belongs with the output
+rework below.
+
+Layout like `docker build` (BuildKit) in a terminal:
+- The running step's header stays pinned: `==> up voxtype  [3/15]  0:42`.
+- Its command output shows below in one dim colour, limited to the last few
+  lines (say 8) that scroll past, so dnf or npm can't flood the screen.
+- When a step ends, its output collapses to one line: `✓ voxtype  [3/15]
+  12s` (or `✗` and the error, kept expanded). The finished run fits on one
+  screen as a list of ticks.
+- Full output still goes to the log, and `--verbose` or a non-terminal
+  (piped, CI) prints everything plainly.
+
 ### Output that's fun and satisfying
 
 Fitout's output today is plain `fmt.Fprintf` scattered through the plan,

@@ -270,7 +270,7 @@ layers:
   clerk-skills:
     kind: skills
     source: clerk/skills
-    needs: [node]
+    needs: [node, npm-prefix]
 
   forum-login:
     name: Log in to Forum (for its skills)
@@ -311,6 +311,7 @@ layers:
       package: voxtype
       github: peteonrails/voxtype
       asset: voxtype-*.x86_64.rpm
+      leaves: /etc/voxtype
 
   voxtype-model:
     name: Voxtype's Whisper model (small.en)
