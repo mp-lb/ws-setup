@@ -12,6 +12,7 @@ kinds:
   gnome-apps: ./kinds/gnome-apps # prune the app grid to an allowlist
   system-tuning: ./kinds/system-tuning # inotify limits, memory watchdog
   keyd: ./kinds/keyd # key remaps below the desktop
+  voxtype-config: ./kinds/voxtype-config # Voxtype settings
 
 layers:
   blender:
@@ -310,6 +311,24 @@ layers:
       github: peteonrails/voxtype
       asset: voxtype-*.x86_64.rpm
 
+  voxtype-config:
+    name: Voxtype copies to the clipboard, no notifications or overlay, transcribes while you talk
+    kind: voxtype-config
+    set: |
+      output.mode clipboard
+      output.notification.on_recording_start false
+      output.notification.on_recording_stop false
+      output.notification.on_transcription false
+      output.notification.on_no_speech false
+      osd.enabled false
+      hotkey.enabled false
+      whisper.model small.en
+      whisper.eager_processing true
+      text.language en
+      audio.max_duration_secs 600
+      output.shift_enter_newlines true
+    needs: [voxtype]
+
   voxtype-autostart:
     name: Start Voxtype at login
     kind: sh
@@ -317,6 +336,7 @@ layers:
     check: systemctl --user is-enabled -q voxtype
     down: |
       systemctl --user disable --now voxtype
+      rmdir ~/.config/voxtype 2>/dev/null || true
       rmdir ~/.config/systemd/user/graphical-session.target.wants ~/.config/systemd/user ~/.config/systemd 2>/dev/null || true
     needs: [voxtype]
 
