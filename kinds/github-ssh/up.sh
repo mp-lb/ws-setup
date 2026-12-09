@@ -37,5 +37,5 @@ fi
 # ssh -T always exits 1 (GitHub gives no shell), so read its message instead.
 reply=$(ssh -o BatchMode=yes -i "$key" -T git@github.com 2>&1 || true)
 if [[ $reply != *"successfully authenticated"* ]]; then
-  fitout finish "Add your SSH key to GitHub: paste the output of 'cat $key.pub' at https://github.com/settings/ssh/new"
+  fitout finish "Git now uses SSH for GitHub. To finish, run gh auth login, choose SSH and upload $key.pub"
 fi

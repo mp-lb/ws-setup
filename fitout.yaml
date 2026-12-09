@@ -258,12 +258,6 @@ layers:
     kind: mise-tool
     tool: agy@latest
 
-  # git with GitHub over SSH. Adding the key to your account is the one manual
-  # step; the run ends by saying so if it's needed.
-  github-ssh:
-    name: GitHub over SSH
-    kind: github-ssh
-
   git-identity:
     kind: git-config
     set: |
@@ -289,7 +283,8 @@ layers:
     name: Log in to Forum (for its skills)
     kind: user
     msg: In another terminal, run fm auth login
-    check: fm auth status
+    # fm auth status exits 0 even when logged out, so read what it says.
+    check: s=$(fm auth status 2>&1) && ! printf '%s' "$s" | grep -q 'Not authenticated'
     needs: [forum-cli]
 
   forum-skills:
@@ -407,3 +402,11 @@ layers:
     add: |
       custom-keybindings /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/voxtype/
     needs: [voxtype-shortcut]
+
+  # Last on purpose: until now every clone (Oh My Zsh, skills, plugins) uses
+  # plain HTTPS, which needs no login for public repos. From here on git uses
+  # SSH for GitHub. Adding the key to your account is the one manual step; the
+  # run ends by saying so if it's needed.
+  github-ssh:
+    name: GitHub over SSH
+    kind: github-ssh
