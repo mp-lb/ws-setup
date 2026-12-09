@@ -1,0 +1,15 @@
+# Blender Lab's official MCP server (projects.blender.org/lab/blender_mcp),
+# for the Flatpak Blender and Claude Code. Builds the add-on from the tagged
+# source, installs and enables it in Blender, installs the server with uv and
+# registers it with Claude Code for your user. Turns on Blender's "Allow
+# Online Access", which the add-on needs; down puts it back. The add-on
+# serves on localhost:9876 and starts with Blender.
+params:
+  version: { required: true }   # a release tag, e.g. v1.0.3
+requires: [git, flatpak, uv, claude]
+platforms: [linux]
+owns:
+  safe:   # Blender's extension caches
+    - ~/.var/app/org.blender.Blender/config/blender/*/extensions/.cache
+    - ~/.var/app/org.blender.Blender/config/blender/*/extensions/user_default/.blender_ext
+  data: [~/.var/app/org.blender.Blender/config/blender]   # Blender's preferences
