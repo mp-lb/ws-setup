@@ -1,0 +1,38 @@
+#!/bin/bash
+# A wide snapshot for finding everything a step touched, to diff before and
+# after (the way bin/snapshot is, but deeper):
+#   1. every path on the system, up to 10 levels deep, whose name matches a
+#      regex (case ignored), wherever it is; and
+#   2. a full listing of the folders where setups write, whatever the names:
+#      /etc, /opt, /usr/local, /var/lib, home's config, data, state and cache
+#      folders (4 levels), dot-files, ~/.var/app.
+# Each path is printed with its size and type, so changed files show too.
+#   bin/related 'voxtype' --sudo > before.txt
+set -euo pipefail
+regex=${1:?usage: bin/related REGEX [--sudo]}
+run=()
+[ "${2:-}" = --sudo ] && run=(sudo)
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+H=$HOME
+
+# Never worth listing: virtual filesystems, temp, Fitout's own state, this
+# repo, caches that churn on their own.
+prune=(/proc /sys /dev /run /tmp /var/tmp /var/cache /var/log "$here"
+       "$H/.local/state/fitout" "$H/.cache/mise" "$H/.mozilla" "$H/.var/app/*/cache"
+       "$H/.cache/thumbnails" "$H/.cache/tracker3" "$H/.local/share/Trash")
+args=()
+for p in "${prune[@]}"; do args+=(-path "$p" -o); done
+args+=(-name node_modules -o -name .git)
+
+echo "## name matches: $regex"
+{ "${run[@]}" find / /home -xdev -maxdepth 10 \( "${args[@]}" \) -prune -o \
+  -regextype posix-extended -iregex ".*($regex)[^/]*(/.*)?" \
+  -printf '%p %y %s\n' 2>/dev/null || true; } | sort -u
+
+echo "## known folders"
+{
+  "${run[@]}" find /etc /opt /usr/local /var/lib -xdev -maxdepth 6 \( "${args[@]}" \) -prune -o -printf '%p %y %s\n' || true
+  find "$H/.config" "$H/.local" "$H/.cache" -xdev -maxdepth 4 \( "${args[@]}" \) -prune -o -printf '%p %y %s\n' || true
+  find "$H/.var/app" -maxdepth 1 -printf '%p %y\n' || true
+  find "$H" -maxdepth 1 -name '.*' -printf '%p %y\n' || true
+} 2>/dev/null | sort -u

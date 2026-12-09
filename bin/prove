@@ -16,7 +16,15 @@ while true; do sudo -n true; sleep 50; done 2>/dev/null &
 keepalive=$!
 trap 'kill $keepalive 2>/dev/null' EXIT
 
-snap() { bin/snapshot "prove-$1" >/dev/null; cp "tmp/snapshots/prove-$1.txt" "$out/$1.txt"; }
+# Two snapshots each time: bin/snapshot (chosen places, contents of settings)
+# and bin/related (names matching the step anywhere, plus a deep listing of
+# where setups write). RELATED overrides the regex, which is the step's id.
+snap() {
+  bin/snapshot "prove-$1" >/dev/null; cp "tmp/snapshots/prove-$1.txt" "$out/$1.txt"
+  bin/related "${RELATED:-$layer}" --sudo > "$out/$1.related.txt"
+}
+# Says how many lines of the wide snapshot differ between two points.
+wide() { diff "$out/$1.related.txt" "$out/$2.related.txt" > "$out/$3" || true; echo "  wide snapshot: $(grep -c '^[<>]' "$out/$3") lines differ (see $out/$3)"; }
 run() { "$fitout" "$@" --yes -f fitout.yaml </dev/null; }
 
 for layer in "$@"; do
@@ -36,6 +44,7 @@ for layer in "$@"; do
     else
       echo "  down then up: DIFFERS, see $out/up.diff"
     fi
+    wide up reup up.related.diff
   else
     snap before
     run install --only "$layer" > "$out/up.log" 2>&1 || { echo "  up FAILED, see $out/up.log"; continue; }
@@ -48,6 +57,7 @@ for layer in "$@"; do
     else
       echo "  up then down: DIFFERS, see $out/down.diff"
     fi
+    wide before down down.related.diff
     run install --only "$layer" > "$out/reup.log" 2>&1 || echo "  final up FAILED, see $out/reup.log"
   fi
 done
