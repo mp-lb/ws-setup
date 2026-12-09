@@ -13,6 +13,7 @@ kinds:
   system-tuning: ./kinds/system-tuning # inotify limits, memory watchdog
   keyd: ./kinds/keyd # key remaps below the desktop
   voxtype-config: ./kinds/voxtype-config # Voxtype settings
+  voxtype-model: ./kinds/voxtype-model # download a Voxtype model
 
 layers:
   blender:
@@ -311,6 +312,12 @@ layers:
       github: peteonrails/voxtype
       asset: voxtype-*.x86_64.rpm
 
+  voxtype-model:
+    name: Voxtype's Whisper model (small.en)
+    kind: voxtype-model
+    model: small.en
+    needs: [voxtype]
+
   voxtype-config:
     name: Voxtype copies to the clipboard, no notifications or overlay, transcribes while you talk
     kind: voxtype-config
@@ -327,7 +334,7 @@ layers:
       text.language en
       audio.max_duration_secs 600
       output.shift_enter_newlines true
-    needs: [voxtype]
+    needs: [voxtype, voxtype-model]
 
   voxtype-autostart:
     name: Start Voxtype at login
