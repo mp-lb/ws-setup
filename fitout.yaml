@@ -310,6 +310,16 @@ layers:
       github: peteonrails/voxtype
       asset: voxtype-*.x86_64.rpm
 
+  voxtype-autostart:
+    name: Start Voxtype at login
+    kind: sh
+    up: systemctl --user enable --now voxtype
+    check: systemctl --user is-enabled -q voxtype
+    down: |
+      systemctl --user disable --now voxtype
+      rmdir ~/.config/systemd/user/graphical-session.target.wants ~/.config/systemd/user ~/.config/systemd 2>/dev/null || true
+    needs: [voxtype]
+
   # One key for dictation: keyd turns Right Ctrl into F19 (nothing else uses
   # it), and a GNOME shortcut runs Voxtype's start/stop on F19.
   keyd:
