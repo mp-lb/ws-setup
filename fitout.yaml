@@ -11,6 +11,7 @@ kinds:
   zsh: ./kinds/zsh             # zsh, Oh My Zsh and artifacts/zsh
   gnome-apps: ./kinds/gnome-apps # prune the app grid to an allowlist
   system-tuning: ./kinds/system-tuning # inotify limits, memory watchdog
+  keyd: ./kinds/keyd # key remaps below the desktop
 
 layers:
   blender:
@@ -308,3 +309,28 @@ layers:
       package: voxtype
       github: peteonrails/voxtype
       asset: voxtype-*.x86_64.rpm
+
+  # One key for dictation: keyd turns Right Ctrl into F19 (nothing else uses
+  # it), and a GNOME shortcut runs Voxtype's start/stop on F19.
+  keyd:
+    name: keyd (Right Ctrl becomes F19)
+    kind: keyd
+    config: artifacts/keyd/default.conf
+
+  voxtype-shortcut:
+    name: Right Ctrl (F19) starts and stops Voxtype dictation
+    kind: gsettings
+    schema: org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/voxtype/
+    set: |
+      name 'Voxtype dictation'
+      command '/usr/bin/voxtype record toggle'
+      binding 'F19'
+    needs: [voxtype, keyd]
+
+  voxtype-shortcut-list:
+    name: Register the Voxtype shortcut with GNOME
+    kind: gsettings
+    schema: org.gnome.settings-daemon.plugins.media-keys
+    add: |
+      custom-keybindings /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/voxtype/
+    needs: [voxtype-shortcut]

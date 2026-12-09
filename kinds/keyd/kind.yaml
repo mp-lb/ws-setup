@@ -1,0 +1,9 @@
+# keyd from the alternateved/keyd COPR (it isn't in Fedora), with a config
+# from the manifest folder, running as a system service. Down removes the
+# service, config, package, COPR repo and its signing key, and any groups or
+# users the package made.
+params:
+  config: { required: true }   # path to keyd's default.conf, relative to the manifest
+requires: [dnf5, rpm, systemctl]
+root: true
+platforms: [linux]
