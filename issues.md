@@ -115,6 +115,10 @@ with short layer ids:
 
 ### Progress in the run output
 
+Started on the fitout `owns` branch: headers show `[3/15]`, and steps taking
+10s or more print `done in 2m14s`. The docker-build-style layout below is
+still to do.
+
 Each step prints only `==> up voxtype`, so in a 70-step run you can't tell
 how far along it is. Show the position and count, e.g.
 `==> up voxtype  [3/15]`, counting only steps that actually run (not ones
