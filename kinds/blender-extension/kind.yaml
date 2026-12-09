@@ -1,0 +1,14 @@
+# An extension from extensions.blender.org, installed and enabled in the
+# Flatpak Blender. Down removes it, and the synced extensions.blender.org
+# listing if up made it.
+params:
+  id: { required: true }   # the extension's id on extensions.blender.org, e.g. mpfb
+requires: [flatpak]
+platforms: [linux]
+owns:
+  safe:   # Blender's extension caches and per-extension folders
+    - ~/.var/app/org.blender.Blender/config/blender/*/extensions/.cache
+    - ~/.var/app/org.blender.Blender/config/blender/*/extensions/.user
+    - ~/.var/app/org.blender.Blender/config/blender/*/extensions/blender_org/.blender_ext
+  data:   # where an extension may keep its own settings (MPFB: config, logs, user library)
+    - ~/.var/app/org.blender.Blender/config/blender/*/{id}

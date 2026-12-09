@@ -18,6 +18,7 @@ kinds:
   fonts: ./kinds/fonts # fonts from a GitHub repo, with gh
   claude-code: ./kinds/claude-code # Claude Code, official installer
   blender-mcp: ./kinds/blender-mcp # Blender Lab's MCP add-on and server
+  blender-extension: ./kinds/blender-extension # an extension from extensions.blender.org
 
 # Asked once per machine, before anything changes (saved in
 # ~/.local/state/fitout/inputs.yaml).
@@ -331,6 +332,16 @@ layers:
     kind: blender-mcp
     version: v1.0.3
     needs: [blender, uv, claude-code]
+
+  # MakeHuman's Blender add-on, for making human models. Used instead of the
+  # standalone MakeHuman app, which has no Linux build (only run from source)
+  # and is barely maintained; MPFB is the maintained path.
+  mpfb:
+    name: MPFB (MakeHuman for Blender)
+    url: https://extensions.blender.org/add-ons/mpfb/
+    kind: blender-extension
+    id: mpfb
+    needs: [blender]
 
   system-tuning:
     name: System tuning (inotify limits, memory watchdog)
