@@ -1,4 +1,4 @@
-# This workstation, applied by Fitout (https://github.com/mp-lb/fitout).
+# Our computer setup, applied by Fitout (https://github.com/mp-lb/fitout).
 # Fitout asks which layers you want the first time it sees each one;
 # `fitout install --reselect` asks again. A `user` layer asks you to do
 # something by hand (a download); Fitout runs those first.
@@ -17,6 +17,7 @@ kinds:
   global-instructions: ./kinds/global-instructions # agent instructions from Forum
   fonts: ./kinds/fonts # fonts from a GitHub repo, with gh
   claude-code: ./kinds/claude-code # Claude Code, official installer
+  blender-mcp: ./kinds/blender-mcp # Blender Lab's MCP add-on and server
 
 # Asked once per machine, before anything changes (saved in
 # ~/.local/state/fitout/inputs.yaml).
@@ -319,6 +320,15 @@ layers:
   claude-mongodb-atlas: { kind: claude-plugin, plugin: mongodb-atlas@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
   claude-render: { kind: claude-plugin, plugin: render@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
   claude-vercel: { kind: claude-plugin, plugin: vercel@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
+
+  # Blender Lab's official MCP server, pinned to a release. Not on PyPI or
+  # extensions.blender.org, so both halves are built from the tagged source.
+  blender-mcp:
+    name: Blender MCP
+    url: https://www.blender.org/lab/mcp-server/
+    kind: blender-mcp
+    version: v1.0.3
+    needs: [blender, uv, claude-code]
 
   system-tuning:
     name: System tuning (inotify limits, memory watchdog)
