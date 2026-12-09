@@ -26,4 +26,4 @@ printf '[Service]\nManagedOOMSwap=kill\n' > "$st/oomd.conf"
 fitout run -- sudo mkdir -p "$dropin_dir"
 fitout run -- sudo install -m 644 "$st/oomd.conf" "$dropin"
 fitout run -- sudo systemctl daemon-reload
-fitout finish --logout "Log out and back in for the memory watchdog to cover your session."
+fitout finish --restart "Restart for the memory watchdog to cover your session."

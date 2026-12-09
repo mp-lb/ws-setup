@@ -26,5 +26,5 @@ if ! id -nG "$user" | tr ' ' '\n' | grep -qx docker && ! getent group docker | c
 fi
 fitout run -- sudo systemctl enable --now docker.service
 if ! id -nG | tr ' ' '\n' | grep -qx docker; then
-  fitout finish --logout "Log out and back in so docker works without sudo."
+  fitout finish --restart "Restart so docker works without sudo."
 fi

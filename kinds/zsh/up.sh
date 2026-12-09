@@ -30,5 +30,5 @@ done
 zsh_path=$(command -v zsh)
 if [ "$(getent passwd "$user" | cut -d: -f7)" != "$zsh_path" ]; then
   fitout run -- sudo usermod --shell "$zsh_path" "$user"
-  fitout finish --logout "Log out and back in to make zsh your login shell."
+  fitout finish --restart "Restart to make zsh your login shell."
 fi

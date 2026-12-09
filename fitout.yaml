@@ -25,10 +25,6 @@ inputs:
   git-name:    { ask: Name for git commits }
   git-email:   { ask: Email for git commits }
 
-# PATH changes (environment.d), the shell and the GNOME extension only all
-# apply after a restart, so every run that changed something offers one.
-restart: true
-
 layers:
   # The device name first: the SSH key github-ssh makes is labelled with it.
   device-name:
@@ -397,7 +393,8 @@ layers:
     add: |
       enabled-extensions voxtype-bubble@mp-lb.dev
     needs: [voxtype, voxtype-bubble-files]
-    finish: Log out and back in to load the Voxtype bubble.
+    finish: Restart to load the Voxtype bubble.
+    restart: true
 
   # One key for dictation: keyd turns Right Ctrl into F19 (nothing else uses
   # it), and a GNOME shortcut runs Voxtype's start/stop on F19.
