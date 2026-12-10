@@ -7,7 +7,7 @@
 #      /etc, /opt, /usr/local, /var/lib, home's config, data, state and cache
 #      folders (4 levels), dot-files, ~/.var/app.
 # Each path is printed with its size and type, so changed files show too.
-#   bin/related 'voxtype' --sudo > before.txt
+#   bin/related 'keyd' --sudo > before.txt
 set -euo pipefail
 regex=${1:?usage: bin/related REGEX [--sudo]}
 run=()

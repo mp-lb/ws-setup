@@ -5,7 +5,7 @@
 #   A layer that is up:   down then up; up.diff must be empty, and
 #                         removed.diff shows everything the layer adds.
 # Asks for the admin password once, at the start.
-#   bin/prove system-tuning vim voxtype
+#   bin/prove system-tuning vim keyd
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 fitout=${FITOUT:-$HOME/Work/fitout/bin/fitout}

@@ -8,10 +8,9 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-# Not run in VMs: big downloads that already work (Flatpaks, the Voxtype
-# model), what needs hardware the VM lacks (the GPU), and logins with what
-# needs them.
-skip=flatpak,voxtype-model,voxtype-gpu,forum-login,github-login,forum-skills,global-instructions,berkeley-mono
+# Not run in VMs: big downloads that already work (Flatpaks), and logins
+# with what needs them.
+skip=flatpak,forum-login,github-login,forum-skills,global-instructions,berkeley-mono
 
 keep=no uninstall=no
 while [ $# -gt 0 ]; do

@@ -11,13 +11,13 @@ has the rules ("The layer contract", "What down removes").
 fitout uninstall -f fitout.yaml --only forum
 fitout status -f fitout.yaml
 bin/snapshot <name>        # record machine state, to diff before and after
-bin/prove docker voxtype   # round-trip steps one at a time and save the diffs
+bin/prove docker keyd      # round-trip steps one at a time and save the diffs
 ```
 
 | Part | What |
 |---|---|
 | `fitout.yaml` | Every layer: apps (Flatpak, rpm, AppImage), mise runtimes and CLIs, npm CLIs, cloud CLIs, coding agents with skills and plugins, Docker, zsh, GNOME settings, wallpaper, dock pins, the Firefox policy, git over SSH |
-| `kinds/` | Recipes specific to this setup: `docker`, `github-ssh`, `zsh`, `gnome-apps`, `system-tuning`, `keyd`, `voxtype-config`, `voxtype-model`, `claude-code`, `global-instructions`, `fonts`. Generic kinds (package, file, gsettings, mise, npm, rpm, ...) come from Fitout's kind registry |
+| `kinds/` | Recipes specific to this setup: `docker`, `github-ssh`, `zsh`, `gnome-apps`, `system-tuning`, `keyd`, `claude-code`, `global-instructions`, `fonts`. Generic kinds (package, file, gsettings, mise, npm, rpm, ...) come from Fitout's kind registry |
 | `artifacts/` | Files layers copy or read: wallpaper, AWS profiles, Firefox policy, zsh config, the GNOME app allowlist |
 | `bin/snapshot` | Machine state in the places setups usually change (packages, `/etc`, services, GNOME settings, home's app folders) |
 | `bin/related` | A wider snapshot: every path named like a step, anywhere, plus a deep listing of where setups write |
@@ -43,7 +43,7 @@ tests/vm/clean                # remove a kept VM; --all also the base and the ca
 
 Each run boots a throwaway copy of the base VM, copies in the repo as checked
 out (uncommitted changes too), Fitout and `~/Downloads`, and runs every layer
-unattended, except Flatpaks, the Voxtype model, GPU and login layers (listed
+unattended, except Flatpaks and login layers (listed
 in `tests/vm/run`). Downloads (Fitout's and dnf's) are kept in a cache shared
 by every VM, so each file is downloaded once. Everything lives in
 `~/.local/share/ws-setup-tests/`; logs go to `tmp/vm-tests/`.

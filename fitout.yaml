@@ -12,8 +12,6 @@ kinds:
   gnome-apps: ./kinds/gnome-apps # prune the app grid to an allowlist
   system-tuning: ./kinds/system-tuning # inotify limits, memory watchdog
   keyd: ./kinds/keyd # key remaps below the desktop
-  voxtype-config: ./kinds/voxtype-config # Voxtype settings
-  voxtype-model: ./kinds/voxtype-model # download a Voxtype model
   global-instructions: ./kinds/global-instructions # agent instructions from Forum
   fonts: ./kinds/fonts # fonts from a GitHub repo, with gh
   claude-code: ./kinds/claude-code # Claude Code, official installer
@@ -385,104 +383,12 @@ layers:
     kind: package
     names: vim-enhanced
 
-  # Voxtype: local dictation, from upstream's signed rpm. Our changes (config,
-  # model, shortcut, bubble extension) live in your home folder, so updates
-  # never reset them.
-  voxtype:
-    url: https://github.com/peteonrails/voxtype
-    linux:
-      kind: rpm
-      package: voxtype
-      github: peteonrails/voxtype
-      asset: voxtype-*.x86_64.rpm
-      leaves: /etc/voxtype
-
-  voxtype-model:
-    name: Voxtype's Whisper model (small.en)
-    kind: voxtype-model
-    model: small.en
-    needs: [voxtype]
-
-  voxtype-config:
-    name: Voxtype copies to the clipboard, no notifications or overlay, transcribes while you talk
-    kind: voxtype-config
-    set: |
-      output.mode clipboard
-      output.notification.on_recording_start false
-      output.notification.on_recording_stop false
-      output.notification.on_transcription false
-      output.notification.on_no_speech false
-      osd.enabled false
-      hotkey.enabled false
-      whisper.model small.en
-      whisper.eager_processing true
-      text.language en
-      audio.max_duration_secs 600
-      output.shift_enter_newlines true
-    needs: [voxtype, voxtype-model]
-
-  # GPU through a drop-in for the user service, not `voxtype setup gpu`,
-  # which rewrites /usr/bin/voxtype (a packaged file updates would reset).
-  voxtype-gpu:
-    name: Voxtype on the GPU (Vulkan)
-    kind: file
-    src: artifacts/voxtype/gpu.conf
-    dest: ~/.config/systemd/user/voxtype.service.d/gpu.conf
-    needs: [voxtype]
-
-  voxtype-autostart:
-    name: Start Voxtype at login
-    kind: sh
-    up: systemctl --user daemon-reload && systemctl --user enable --now voxtype
-    check: systemctl --user is-enabled -q voxtype
-    down: |
-      systemctl --user disable --now voxtype
-      rmdir ~/.config/voxtype 2>/dev/null || true
-      rmdir ~/.config/systemd/user/graphical-session.target.wants ~/.config/systemd/user ~/.config/systemd 2>/dev/null || true
-    needs: [voxtype, voxtype-gpu]
-
-  # Our recording bubble (GNOME Shell extension): level meter and stop button
-  # while recording, then "Transcribing" and the result. Replaces Voxtype's
-  # overlay, which GNOME can't show properly.
-  voxtype-bubble-files:
-    kind: file
-    src: artifacts/gnome-shell/voxtype-bubble@mp-lb.dev
-    dest: ~/.local/share/gnome-shell/extensions/voxtype-bubble@mp-lb.dev
-
-  voxtype-bubble:
-    name: Voxtype recording bubble
-    kind: gsettings
-    schema: org.gnome.shell
-    add: |
-      enabled-extensions voxtype-bubble@mp-lb.dev
-    needs: [voxtype, voxtype-bubble-files]
-    finish: Restart to load the Voxtype bubble.
-    restart: true
-
-  # One key for dictation: keyd turns Right Ctrl into F19 (nothing else uses
-  # it), and a GNOME shortcut runs Voxtype's start/stop on F19.
+  # One key for dictation: keyd turns Right Ctrl into F19, a key nothing else
+  # uses. simplvoice (mp-lb/simplvoice) binds its GNOME shortcut to F19.
   keyd:
     name: keyd (Right Ctrl becomes F19)
     kind: keyd
     config: artifacts/keyd/default.conf
-
-  voxtype-shortcut:
-    name: Right Ctrl (F19) starts and stops Voxtype dictation
-    kind: gsettings
-    schema: org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/voxtype/
-    set: |
-      name 'Voxtype dictation'
-      command '/usr/bin/voxtype record toggle'
-      binding 'F19'
-    needs: [voxtype, keyd]
-
-  voxtype-shortcut-list:
-    name: Register the Voxtype shortcut with GNOME
-    kind: gsettings
-    schema: org.gnome.settings-daemon.plugins.media-keys
-    add: |
-      custom-keybindings /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/voxtype/
-    needs: [voxtype-shortcut]
 
   # Steps that need you come last, so the rest runs unattended: log in to
   # Forum, then its skills install. A user step with needs keeps its place

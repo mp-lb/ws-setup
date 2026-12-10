@@ -1,8 +1,0 @@
-# Voxtype settings in ~/.config/voxtype/config.toml, started from the
-# packaged default and changed with `voxtype config set` (checked against
-# Voxtype's schema). Down restores the old file, or removes it. Restarts the
-# daemon if it's running so the change takes effect.
-params:
-  set: { required: true }   # lines of "key value", as `voxtype config set` takes them
-requires: [voxtype]
-platforms: [linux]

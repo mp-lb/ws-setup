@@ -1,6 +1,0 @@
-# Downloads a Voxtype model with `voxtype setup --download` (it doesn't select
-# it; voxtype-config does). Down removes the model and any folders it made.
-params:
-  model: { required: true }   # a name `voxtype setup --model` takes, e.g. small.en
-requires: [voxtype]
-platforms: [linux]
