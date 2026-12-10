@@ -1,0 +1,5 @@
+#!/bin/bash
+# A shell (or a command) in the running test or base VM.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+vssh -t "$@"

@@ -1,6 +1,6 @@
 # ws-setup
 
-Workstation setup for Fedora, built on
+Computer setup for Fedora, built on
 [Fitout](https://github.com/mp-lb/fitout). Every change is reversible back to
 vanilla Fedora; Fitout's [spec](https://github.com/mp-lb/fitout/blob/main/docs/spec.md)
 has the rules ("The layer contract", "What down removes").
@@ -23,9 +23,31 @@ bin/prove docker voxtype   # round-trip steps one at a time and save the diffs
 | `bin/related` | A wider snapshot: every path named like a step, anywhere, plus a deep listing of where setups write |
 | `bin/prove` | Round-trips steps with both snapshots and saves the diffs in `tmp/prove/` |
 
-Logins are out of scope (they expire and get redone): `gh`, `aws sso login`,
-`gcloud auth login`, `fm auth login` and Codex are yours to run. A run says at
-the end if something's left for you, like adding your SSH key to GitHub.
+Forum and GitHub logins are manual steps at the end of a run (`fm auth
+login`, `gh auth login`); the layers that need them come after. Other logins
+(`aws sso login`, `gcloud auth login`, Codex) are yours to run.
+
+## Tests
+
+`tests/vm/` runs the whole setup on a fresh Fedora Workstation VM, so changes
+can be tried without touching this computer. It needs CPU virtualization
+(`/dev/kvm`) and a Fedora Workstation ISO.
+
+```bash
+tests/vm/make-base ~/isos/Fedora-Workstation-Live-45-1.4.x86_64.iso  # once: install by hand in Boxes
+tests/vm/make-base --finish   # once: ssh key, passwordless sudo, cache mount
+tests/vm/run                  # install, restart, check; --uninstall too, --keep to look around
+tests/vm/ssh                  # a shell in a kept VM
+tests/vm/clean                # remove a kept VM; --all also the base and the cache
+```
+
+Each run boots a throwaway copy of the base VM, copies in the repo as checked
+out (uncommitted changes too), Fitout and `~/Downloads`, and runs every layer
+unattended, except Flatpaks, the Voxtype model, GPU and login layers (listed
+in `tests/vm/run`). Downloads (Fitout's and dnf's) are kept in a cache shared
+by every VM, so each file is downloaded once. Everything lives in
+`~/.local/share/ws-setup-tests/`; logs go to `tmp/vm-tests/`.
+`FITOUT_BIN=path` tests a local Fitout build.
 
 `setup.sh` installs the latest Fitout release. To try unreleased Fitout
 changes, run a local build instead: `~/Work/fitout/bin/fitout install -f

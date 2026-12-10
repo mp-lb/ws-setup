@@ -23,3 +23,9 @@ in: `fitout docs`.
 ```bash
 fitout install -f fitout.yaml --only <layer>
 ```
+
+## Tests
+
+The VM tests in `tests/vm/` (see the README) are slow and need a base VM.
+Run them only when asked to; they're not part of checking an ordinary
+change.

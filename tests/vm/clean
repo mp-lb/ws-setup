@@ -1,0 +1,13 @@
+#!/bin/bash
+# Removes leftover test VMs. --all also removes the base VM and the cache.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+gone ws-setup-test
+rm -f "$home/test.qcow2"
+if [ "${1:-}" = --all ]; then
+  gone ws-setup-base
+  # Files the VM's user wrote to the cache belong to one of your
+  # subordinate IDs; unshare maps them back so they can be removed.
+  unshare --map-auto --map-root-user rm -rf "$home"
+  echo "Removed $home."
+fi
