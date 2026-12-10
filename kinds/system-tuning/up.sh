@@ -1,29 +1,32 @@
 #!/bin/bash
 set -euo pipefail
 st=$FITOUT_STATE
-conf=/etc/sysctl.d/60-inotify.conf
-dropin_dir=/etc/systemd/system/user@.service.d
-dropin=$dropin_dir/90-oomd-swap.conf
+. "$(dirname "$0")/files.sh"
 
 if [ ! -f "$st/recorded" ]; then
   for k in fs.inotify.max_user_watches fs.inotify.max_user_instances; do
     echo "$k $(sysctl -n $k)"
   done > "$st/old-values"
-  sudo test -e "$conf" && touch "$st/had-conf"
-  sudo test -d "$dropin_dir" || touch "$st/created-dropin-dir"
-  sudo test -e "$dropin" && touch "$st/had-dropin"
+  : > "$st/created-dirs"
+  for entry in "${files[@]}"; do
+    path=${entry%%|*}
+    if sudo test -e "$path"; then echo "$path already exists; not overwriting it" >&2; exit 1; fi
+    dir=$(dirname "$path")
+    sudo test -d "$dir" || echo "$dir" >> "$st/created-dirs"
+  done
   touch "$st/recorded"
 fi
-if [ -f "$st/had-conf" ] || [ -f "$st/had-dropin" ]; then
-  echo "$conf or $dropin already exists; not overwriting it" >&2; exit 1
-fi
 
-printf 'fs.inotify.max_user_watches = 524288\nfs.inotify.max_user_instances = 1024\n' > "$st/inotify.conf"
-fitout run -- sudo install -m 644 "$st/inotify.conf" "$conf"
-fitout run -- sudo sysctl -q --load "$conf"
+for entry in "${files[@]}"; do
+  path=${entry%%|*}
+  printf "${entry#*|}" > "$st/file"
+  fitout run -- sudo install -D -m 644 "$st/file" "$path"
+done
+rm -f "$st/file"
 
-printf '[Service]\nManagedOOMSwap=kill\n' > "$st/oomd.conf"
-fitout run -- sudo mkdir -p "$dropin_dir"
-fitout run -- sudo install -m 644 "$st/oomd.conf" "$dropin"
+fitout run -- sudo sysctl -q --load /etc/sysctl.d/60-inotify.conf
 fitout run -- sudo systemctl daemon-reload
-fitout finish --restart "Restart for the memory watchdog to cover your session."
+# oomd only learns about rules when units register with it, so restart it and
+# have the session re-register its slices.
+fitout run -- sudo systemctl restart systemd-oomd
+fitout run -- systemctl --user daemon-reload

@@ -1,2 +1,4 @@
 #!/bin/bash
-test -e /etc/sysctl.d/60-inotify.conf && test -e /etc/systemd/system/user@.service.d/90-oomd-swap.conf && echo up || echo down
+. "$(dirname "$0")/files.sh"
+for entry in "${files[@]}"; do test -e "${entry%%|*}" || { echo down; exit 0; }; done
+echo up
