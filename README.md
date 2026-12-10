@@ -36,7 +36,8 @@ can be tried without touching this computer. It needs CPU virtualization
 ```bash
 tests/vm/make-base ~/isos/Fedora-Workstation-Live-45-1.4.x86_64.iso  # once: install by hand in Boxes
 tests/vm/make-base --finish   # once: ssh key, passwordless sudo, cache mount
-tests/vm/run                  # install, restart, check; --uninstall too, --keep to look around
+tests/vm/run                  # install, restart, check; --keep to look around
+tests/vm/run --uninstall      # then uninstall everything and do it all again
 tests/vm/ssh                  # a shell in a kept VM
 tests/vm/clean                # remove a kept VM; --all also the base and the cache
 ```
@@ -44,8 +45,8 @@ tests/vm/clean                # remove a kept VM; --all also the base and the ca
 Each run boots a throwaway copy of the base VM, copies in the repo as checked
 out (uncommitted changes too), Fitout and `~/Downloads`, and runs every layer
 unattended, except Flatpaks and login layers (listed
-in `tests/vm/run`). Downloads (Fitout's and dnf's) are kept in a cache shared
-by every VM, so each file is downloaded once. Everything lives in
+in `tests/vm/run`). Downloads (Fitout's, dnf's, mise's and npm's) are kept in a
+cache shared by every VM, so most files are downloaded once. Everything lives in
 `~/.local/share/ws-setup-tests/`; logs go to `tmp/vm-tests/`.
 `FITOUT_BIN=path` tests a local Fitout build.
 

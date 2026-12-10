@@ -2,15 +2,18 @@
 # Runs ws-setup on a fresh copy of the base VM and checks it:
 #   1. fitout install of every layer (except those below), unattended
 #   2. restart, then: nothing left to do, and login shells find the CLIs
-#   3. with --uninstall: fitout uninstall of everything
+#   3. with --uninstall: fitout uninstall of everything, then everything
+#      again (install, restart, the same checks), which catches what a down
+#      leaves behind that trips the next up
 # The copy is deleted at the end unless --keep. Output: tmp/vm-tests/.
 #   tests/vm/run [--keep] [--uninstall] [-- extra fitout install flags]
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-# Not run in VMs: big downloads that already work (Flatpaks), and logins
-# with what needs them.
-skip=flatpak,forum-login,github-login,forum-skills,global-instructions,berkeley-mono
+# Not run in VMs: big downloads that already work (Flatpaks), logins and
+# other steps done by hand in an app (creating the ComfyUI install), with
+# what needs them (ComfyUI's extensions and models).
+skip=flatpak,forum-login,github-login,forum-skills,global-instructions,berkeley-mono,comfyui-install
 
 keep=no uninstall=no
 while [ $# -gt 0 ]; do
@@ -49,28 +52,42 @@ git-name: Test User
 git-email: test@example.com
 YAML
 
-f="FITOUT_CACHE=/mnt/cache/fitout .local/bin/fitout"
-say "install"
-vssh "$f install -f ws-setup/fitout.yaml --all -y --skip $skip $*" 2>&1 | tee -a "$log" ||
-  fail "install"
+# Downloads go to the shared cache: Fitout's, and mise's and npm's (node,
+# Go, Python, npm packages). Rust comes through rustup, which isn't cached.
+vssh 'sudo install -d -o "$USER" /mnt/cache/mise /mnt/cache/npm'
+f="FITOUT_CACHE=/mnt/cache/fitout MISE_CACHE_DIR=/mnt/cache/mise npm_config_cache=/mnt/cache/npm .local/bin/fitout"
 
-say "restarting"
-vssh 'sudo systemctl reboot' || true
-sleep 10
-wait_ssh
-say "after restart: nothing left to do (newer versions aside)"
-out=$(vssh "$f install --skip $skip --dry-run" 2>&1) || true
-echo "$out" >> "$log"
-# Any step still to bring up, replace or take down is a failure; an update
-# means a newer release came out during the run.
-grep -qE '^  (up|replace|reinstall|down) ' <<< "$out" && fail "a second install still has work: see the log"
-say "after restart: login shells find the CLIs"
-vssh "zsh -lic 'for c in mise node npm fm gh claude docker; do command -v \$c >/dev/null || echo missing: \$c; done'" 2>&1 |
-  tee -a "$log" | grep -q missing && fail "CLIs missing from PATH"
+# install, restart, then check nothing is left to do and the CLIs are found.
+install_and_check() {
+  say "install"
+  vssh "$f install -f ws-setup/fitout.yaml --all -y --skip $skip $*" 2>&1 | tee -a "$log" ||
+    fail "install"
+  say "restarting"
+  vssh 'sudo systemctl reboot' || true
+  sleep 10
+  wait_ssh
+  say "after restart: nothing left to do (newer versions aside)"
+  out=$(vssh "$f install --skip $skip --dry-run" 2>&1) || true
+  echo "$out" >> "$log"
+  # Any step still to bring up, replace or take down is a failure; an update
+  # means a newer release came out during the run.
+  grep -qE '^  (up|replace|reinstall|down) ' <<< "$out" && fail "a second install still has work: see the log"
+  say "after restart: login shells find the CLIs"
+  vssh "zsh -lic 'for c in mise node npm fm gh claude docker; do command -v \$c >/dev/null || echo missing: \$c; done'" 2>&1 |
+    tee -a "$log" | grep -q missing && fail "CLIs missing from PATH"
+  return 0
+}
 
+install_and_check "$@"
 if [ $uninstall = yes ]; then
   say "uninstall"
   vssh "$f uninstall -y" 2>&1 | tee -a "$log" || fail "uninstall"
+  say "after uninstall: nothing left to take down (one-way layers aside)"
+  out=$(vssh "$f uninstall --dry-run" 2>&1) || true
+  echo "$out" >> "$log"
+  grep -qE '^  down ' <<< "$out" && fail "a second uninstall still has work: see the log"
+  say "everything again"
+  install_and_check "$@"
 fi
 say "PASS ($log)"
 [ $keep = no ] || echo "Kept the VM: ws-setup-test (in Boxes; ssh with tests/vm/ssh). tests/vm/clean removes it."
