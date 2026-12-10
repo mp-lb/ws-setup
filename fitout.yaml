@@ -35,6 +35,46 @@ layers:
     kind: hostname
     hostname: "{device-name}"
 
+  # NVIDIA graphics: the proprietary driver instead of the open one (NVK),
+  # for fewer glitches and CUDA (ComfyUI). Fedora Workstation defines RPM
+  # Fusion's NVIDIA repository but leaves it off.
+  nvidia-repo:
+    name: RPM Fusion NVIDIA repository
+    kind: package-repo
+    id: rpmfusion-nonfree-nvidia-driver
+    hardware: { vendor: 10de, class: "03" }
+
+  nvidia-driver:
+    name: NVIDIA graphics driver
+    kind: package
+    names: akmod-nvidia xorg-x11-drv-nvidia-cuda
+    needs: [nvidia-repo]
+    hardware: { vendor: 10de, class: "03" }
+
+  # akmods builds the kernel module after install, in the background, and
+  # again for each new kernel. Build it now, for the newest kernel (the one
+  # the restart boots), so the run fails here if it can't. Down removes the
+  # built module packages, which dnf doesn't count as part of the driver.
+  nvidia-module:
+    name: NVIDIA kernel module
+    kind: sh
+    root: yes
+    up: |
+      kver=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-devel | sort -V | tail -1)
+      if ! rpm -q "kernel-core-$kver" >/dev/null; then
+        echo "The newest kernel ($kver) isn't installed: update this computer (sudo dnf upgrade --refresh), restart, then run this again." >&2
+        exit 1
+      fi
+      sudo akmods --force --kernels "$kver"
+      modinfo -k "$kver" -F version nvidia
+    down: |
+      pkgs=$(rpm -qa 'kmod-nvidia-*')
+      [ -z "$pkgs" ] || sudo dnf remove -y $pkgs
+      sudo rm -rf /var/cache/akmods/nvidia
+    needs: [nvidia-driver]
+    hardware: { vendor: 10de, class: "03" }
+    restart: true
+
   blender:
     name: Blender
     url: https://www.blender.org/download/
