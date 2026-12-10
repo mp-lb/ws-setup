@@ -227,6 +227,27 @@ layers:
     owns:
       safe: [~/go, ~/.cache/go-build, ~/.config/go]   # modules, build cache, telemetry
 
+  rust:
+    kind: mise-tool
+    tool: rust@stable
+    owns:
+      safe: [~/.rustup]   # toolchains
+      data: [~/.cargo]    # crate cache, and any `cargo install`ed tools
+    needs: [build-tools]
+
+  # Compilers for native code: Rust links with cc, and crates that wrap C/C++
+  # libraries (whisper.cpp, bindgen) build with cmake and clang.
+  build-tools:
+    kind: package
+    names: gcc-c++ clang cmake
+
+  # Headers for building native desktop apps such as simplvoice: GTK 4 and
+  # libadwaita for the UI, ALSA for audio, Vulkan and glslc for GPU inference.
+  desktop-dev-libs:
+    kind: package
+    names: gtk4-devel libadwaita-devel alsa-lib-devel vulkan-headers vulkan-loader-devel glslc
+    needs: [build-tools]
+
   # CLIs
   pnpm: { kind: mise-tool, tool: pnpm@latest, needs: [node] }
   uv:
