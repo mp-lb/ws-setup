@@ -473,9 +473,30 @@ layers:
     check: s=$(fm auth status 2>&1) && ! printf '%s' "$s" | grep -q 'Not authenticated'
     needs: [forum-cli]
 
+  # Forum skill sets. MAP Lab and Stackforge go on every computer; the
+  # personal sets are separable work, so they're only ticked if chosen.
   forum-skills:
     kind: forum-skills
     store: mp-lb/skills
+    needs: [forum-login]
+
+  stackforge-skills:
+    kind: forum-skills
+    store: mp-lb/stackforge
+    needs: [forum-login]
+
+  bond-skills:
+    kind: forum-skills
+    store: felixsebastian/bond-contracting
+    folder: /skills
+    default: false
+    needs: [forum-login]
+
+  content-skills:
+    kind: forum-skills
+    store: felixsebastian/content
+    folder: /skills
+    default: false
     needs: [forum-login]
 
   # Global instructions for Claude Code and Codex, from Forum.
