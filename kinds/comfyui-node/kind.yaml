@@ -1,0 +1,13 @@
+# A ComfyUI extension (custom node): clones a GitHub repo into a Comfy Desktop
+# install's custom_nodes folder and installs its requirements.txt into the
+# install's Python (ComfyUI/.venv) with the install's uv. It doesn't run the
+# repo's install.py, which may download models (models come from the
+# comfyui-models kind). Down removes the folder; the Python packages stay in
+# the install's environment.
+params:
+  repo:    { required: true }                          # owner/name on GitHub
+  install: { default: "~/ComfyUI-Installs/ComfyUI" }   # the Comfy Desktop install
+  ref:     {}                                          # branch, tag or commit; default: the default branch
+requires: [git]
+files: [lib.sh]
+platforms: [linux]

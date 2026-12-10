@@ -1,0 +1,12 @@
+# ComfyUI model files copied from a folder already on the computer (a drive,
+# say), since they're too big for a repo. The source has one subfolder per
+# model type (checkpoints/, loras/, …), the layout of a ComfyUI models folder.
+# Files already at the destination are left alone. Down deletes the files up
+# copied and the folders it created, if empty.
+params:
+  from:   { required: true }  # source folder; ~/ allowed
+  to:     { required: true }  # models folder to copy into; ~/ allowed
+  only:   {}                  # model types (subfolders) to copy, space-separated; default: all
+  except: {}                  # model types to leave out, space-separated
+requires: [find, cmp]
+platforms: [linux]

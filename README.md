@@ -17,7 +17,7 @@ bin/prove docker keyd      # round-trip steps one at a time and save the diffs
 | Part | What |
 |---|---|
 | `fitout.yaml` | Every layer: apps (Flatpak, rpm, AppImage), mise runtimes and CLIs, npm CLIs, cloud CLIs, coding agents with skills and plugins, Docker, zsh, GNOME settings, wallpaper, dock pins, the Firefox policy, git over SSH |
-| `kinds/` | Recipes specific to this setup: `docker`, `github-ssh`, `zsh`, `gnome-apps`, `system-tuning`, `keyd`, `claude-code`, `global-instructions`, `fonts`. Generic kinds (package, file, gsettings, mise, npm, rpm, ...) come from Fitout's kind registry |
+| `kinds/` | Recipes specific to this setup: `docker`, `github-ssh`, `zsh`, `gnome-apps`, `system-tuning`, `keyd`, `claude-code`, `global-instructions`, `fonts`, `blender-mcp`, `blender-extension`, `comfyui-node`, `comfyui-models`. Generic kinds (package, file, gsettings, mise, npm, rpm, ...) come from Fitout's kind registry |
 | `artifacts/` | Files layers copy or read: wallpaper, AWS profiles, Firefox policy, zsh config, the GNOME app allowlist |
 | `bin/snapshot` | Machine state in the places setups usually change (packages, `/etc`, services, GNOME settings, home's app folders) |
 | `bin/related` | A wider snapshot: every path named like a step, anywhere, plus a deep listing of where setups write |

@@ -17,6 +17,8 @@ kinds:
   claude-code: ./kinds/claude-code # Claude Code, official installer
   blender-mcp: ./kinds/blender-mcp # Blender Lab's MCP add-on and server
   blender-extension: ./kinds/blender-extension # an extension from extensions.blender.org
+  comfyui-node: ./kinds/comfyui-node # a ComfyUI extension, cloned from GitHub
+  comfyui-models: ./kinds/comfyui-models # ComfyUI models copied from a local folder
 
 # Asked once per machine, before anything changes (saved in
 # ~/.local/state/fitout/inputs.yaml).
@@ -24,6 +26,7 @@ inputs:
   device-name: { ask: "Device name (hostname)" }
   git-name:    { ask: Name for git commits }
   git-email:   { ask: Email for git commits }
+  comfyui-models-from: { ask: "Folder holding the ComfyUI models to copy (checkpoints/, loras/, …)" }
 
 layers:
   # The device name first: the SSH key github-ssh makes is labelled with it.
@@ -145,6 +148,59 @@ layers:
     url: https://www.comfy.org/download
     needs: [comfyui-download]
     linux: { kind: appimage, from: "comfyui-desktop-*.AppImage", name: ComfyUI }
+
+  # Comfy Desktop makes the install (and its Python) itself, so the
+  # extensions and models below go into one made by hand first.
+  comfyui-install:
+    name: Create the ComfyUI install
+    kind: user
+    msg: Open Comfy Desktop and create an install named ComfyUI (in ~/ComfyUI-Installs), then start it once
+    check: test -x ~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python
+    needs: [comfyui]
+
+  comfyui-gguf:
+    name: ComfyUI-GGUF (ComfyUI extension)
+    kind: comfyui-node
+    repo: molbal/ComfyUI-GGUF
+    needs: [comfyui-install]
+
+  comfyui-impact-pack:
+    name: ComfyUI Impact Pack (ComfyUI extension)
+    kind: comfyui-node
+    repo: ltdrdata/ComfyUI-Impact-Pack
+    needs: [comfyui-install]
+
+  comfyui-impact-subpack:
+    name: ComfyUI Impact Subpack (ComfyUI extension)
+    kind: comfyui-node
+    repo: ltdrdata/ComfyUI-Impact-Subpack
+    needs: [comfyui-impact-pack]
+
+  comfyui-kjnodes:
+    name: ComfyUI-KJNodes (ComfyUI extension)
+    kind: comfyui-node
+    repo: kijai/ComfyUI-KJNodes
+    needs: [comfyui-install]
+
+  # Models are too big for a repo, so they're copied from a folder already on
+  # the computer (the backup drive). Comfy Desktop shares the standard model
+  # types between installs through ~/ComfyUI-Shared; it doesn't share the
+  # types extensions add (sams, ultralytics), so those go into the install.
+  comfyui-shared-models:
+    name: ComfyUI models (shared)
+    kind: comfyui-models
+    from: "{comfyui-models-from}"
+    to: ~/ComfyUI-Shared/models
+    except: sams ultralytics
+    needs: [comfyui-install]
+
+  comfyui-extension-models:
+    name: ComfyUI models for extensions
+    kind: comfyui-models
+    from: "{comfyui-models-from}"
+    to: ~/ComfyUI-Installs/ComfyUI/ComfyUI/models
+    only: sams ultralytics
+    needs: [comfyui-impact-pack, comfyui-impact-subpack]
 
   # GNOME
   gnome-apps:
