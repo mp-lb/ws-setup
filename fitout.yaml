@@ -75,6 +75,22 @@ layers:
     hardware: { vendor: 10de, class: "03" }
     restart: true
 
+  # Flatpak apps (Blender) can't use the system's driver: they need Flathub's
+  # build of the same version, or they get no Vulkan and no CUDA. After a
+  # driver update, flatpak update installs the matching build itself, so
+  # down removes every build there is.
+  nvidia-flatpak:
+    name: NVIDIA driver for Flatpak apps
+    kind: sh
+    up: |
+      v=$(modinfo -F version nvidia | tr . -)
+      flatpak install --user -y --noninteractive flathub "org.freedesktop.Platform.GL.nvidia-$v//1.4"
+    down: |
+      flatpak list --user --runtime --columns=application | grep '^org\.freedesktop\.Platform\.GL\.nvidia-' |
+        xargs -r flatpak uninstall --user -y --noninteractive
+    needs: [nvidia-module]
+    hardware: { vendor: 10de, class: "03" }
+
   blender:
     name: Blender
     url: https://www.blender.org/download/
