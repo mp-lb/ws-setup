@@ -7,7 +7,11 @@ if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
   source "$ZSH/oh-my-zsh.sh"
   source "$ZSH_CONFIG_DIR/theme.zsh"
 fi
-if (( $+commands[mise] )); then
+# The full activation pins tool versions as resolved where the shell starts,
+# and only its prompt hook updates them. Shells with no terminal (agents,
+# apps reading the environment with `zsh -ilc`) never show a prompt, so they
+# keep zshenv's shims, which resolve each repo's pinned version per command.
+if (( $+commands[mise] )) && [[ -t 0 && -t 1 ]]; then
   eval "$(mise activate zsh)"
 fi
 
