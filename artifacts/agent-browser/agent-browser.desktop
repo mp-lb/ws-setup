@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Agent browser
+Comment=Watch or use the browser agents share
+Exec=agent-browser view
+Icon=chromium-browser
+Categories=Network;WebBrowser;

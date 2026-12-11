@@ -1,0 +1,58 @@
+# agent-browser
+
+One Chromium that agents share, running on its own invisible screen, so it
+never opens a window on the desktop. The user opens a window onto it when they
+want to watch or step in, for example to approve a 1Password login or type a
+one-time code. When and how agents should use it is in the `browser-use` skill
+(`mp-lb/skills::browser-use.md`).
+
+```sh
+agent-browser start            # start the browser if needed; prints its debug port
+agent-browser status           # whether it's running, its port and tab groups
+agent-browser view             # open a window onto it (the "Agent browser" app does this)
+agent-browser stop             # stop the browser and its screen
+agent-browser open GROUP URL   # open URL in a new tab in tab group GROUP; prints the tab's CDP target id
+agent-browser close GROUP      # close every tab in tab group GROUP
+agent-browser tabs [--json]    # list tab groups and their tabs
+```
+
+## Driving a tab
+
+Connect over the Chrome DevTools Protocol on the debug port, and find the tab
+by the target id `open` printed. With Playwright:
+
+```js
+const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+const context = browser.contexts()[0];
+async function tabById(id) {
+  for (const page of context.pages()) {
+    const session = await context.newCDPSession(page);
+    const { targetInfo } = await session.send("Target.getTargetInfo");
+    await session.detach();
+    if (targetInfo.targetId === id) return page;
+  }
+}
+// ...
+await browser.close(); // only disconnects; the browser keeps running
+```
+
+## How it works
+
+- `Xvnc` (TigerVNC) provides the screen, 1600x900 by default
+  (`AGENT_BROWSER_SIZE`). Its VNC stream is only on a private Unix socket in
+  `$XDG_RUNTIME_DIR/agent-browser/`, never a network port. `view` opens
+  TigerVNC's `vncviewer` on that socket; the clipboard is shared.
+- Chromium (Fedora's `chromium-browser`) uses a persistent profile in
+  `~/.local/share/agent-browser/profile`, so extensions (1Password) and logins
+  stay between runs.
+- Tab groups aren't part of CDP, so a small extension (`extension/`, loaded on
+  every start) exposes Chrome's tabs and tabGroups APIs; the CLI calls them in
+  its service worker over CDP. Each group gets a color from its name.
+- Closing a group never closes the browser: if those were the window's last
+  tabs, a blank tab is left.
+- Background tabs aren't throttled, since agents work in them while another tab
+  is in front.
+
+It's installed by ws-setup's `agent-browser` layers: this folder goes to
+`~/.local/lib/agent-browser`, the command to `~/.local/bin`, and the "Agent
+browser" app to `~/.local/share/applications`.

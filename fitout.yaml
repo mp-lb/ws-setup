@@ -128,6 +128,38 @@ layers:
     url: https://www.chromium.org/getting-involved/download-chromium/
     linux: { kind: package, names: chromium }
 
+  # agent-browser: one Chromium agents share, on an invisible screen, that the
+  # user opens a window onto to step in (artifacts/agent-browser/app/README.md).
+  # TigerVNC gives it the screen (Xvnc) and the window (vncviewer).
+  agent-browser-deps:
+    name: TigerVNC (agent-browser's screen and viewer)
+    url: https://tigervnc.org/
+    linux: { kind: package, names: tigervnc-server-minimal tigervnc }
+
+  agent-browser-app:
+    name: agent-browser
+    kind: file
+    needs: [chromium, agent-browser-deps]
+    src: artifacts/agent-browser/app
+    dest: ~/.local/lib/agent-browser
+    owns:
+      data: [~/.local/share/agent-browser]
+
+  agent-browser:
+    name: agent-browser command
+    kind: sh
+    needs: [agent-browser-app]
+    up: mkdir -p ~/.local/bin && ln -sfn ~/.local/lib/agent-browser/agent-browser ~/.local/bin/agent-browser
+    check: test "$(readlink ~/.local/bin/agent-browser)" = "$HOME/.local/lib/agent-browser/agent-browser"
+    down: '[ -L ~/.local/bin/agent-browser ] && rm ~/.local/bin/agent-browser || true'
+
+  agent-browser-launcher:
+    name: Agent browser (app to watch or use it)
+    kind: file
+    needs: [agent-browser]
+    src: artifacts/agent-browser/agent-browser.desktop
+    dest: ~/.local/share/applications/agent-browser.desktop
+
   1password-download:
     name: Download 1Password
     kind: user
