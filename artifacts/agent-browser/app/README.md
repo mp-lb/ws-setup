@@ -43,8 +43,11 @@ await browser.close(); // only disconnects; the browser keeps running
   `$XDG_RUNTIME_DIR/agent-browser/`, never a network port. `view` opens
   TigerVNC's `vncviewer` on that socket; the clipboard is shared.
 - Chromium (Fedora's `chromium-browser`) uses a persistent profile in
-  `~/.local/share/agent-browser/profile`, so extensions (1Password) and logins
-  stay between runs.
+  `~/.local/share/agent-browser/profile`, so extensions and logins stay between
+  runs. ws-setup's Chromium policy installs the 1Password extension. Apps
+  register their browser connection (native messaging) for Chromium's default
+  profile only, so `start` links those into this profile; that's how the
+  extension reaches the 1Password app.
 - Tab groups aren't part of CDP, so a small extension (`extension/`, loaded on
   every start) exposes Chrome's tabs and tabGroups APIs; the CLI calls them in
   its service worker over CDP. Each group gets a color from its name.

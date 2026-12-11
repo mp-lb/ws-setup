@@ -3,7 +3,7 @@
 // See README.md next to this file.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,6 +76,15 @@ async function startBrowser() {
   const { display } = readState();
   mkdirSync(PROFILE, { recursive: true });
   rmSync(join(PROFILE, "DevToolsActivePort"), { force: true });
+  // Apps like 1Password register their browser connection (native messaging)
+  // for Chromium's default profile only; share those with this profile.
+  const sharedHosts = join(homedir(), ".config/chromium/NativeMessagingHosts");
+  const hosts = join(PROFILE, "NativeMessagingHosts");
+  mkdirSync(hosts, { recursive: true });
+  for (const name of existsSync(sharedHosts) ? readdirSync(sharedHosts) : []) {
+    rmSync(join(hosts, name), { force: true });
+    symlinkSync(join(sharedHosts, name), join(hosts, name));
+  }
   const env = { ...process.env, DISPLAY: `:${display}` };
   delete env.WAYLAND_DISPLAY;
   const [w, h] = SIZE.split("x");

@@ -128,6 +128,16 @@ layers:
     url: https://www.chromium.org/getting-involved/download-chromium/
     linux: { kind: package, names: chromium }
 
+  # For every Chromium profile (the user's and agent-browser's): the 1Password
+  # extension, pinned, and Chromium's own password manager off (1Password does
+  # that). Takes effect when Chromium restarts.
+  chromium-policies:
+    kind: system-file
+    needs: [chromium]
+    src: artifacts/chromium/policies.json
+    dest: /etc/chromium/policies/managed/policies.json
+    finish: Restart Chromium, then check chrome://policy.
+
   # agent-browser: one Chromium agents share, on an invisible screen, that the
   # user opens a window onto to step in (artifacts/agent-browser/app/README.md).
   # TigerVNC gives it the screen (Xvnc) and the window (vncviewer).
