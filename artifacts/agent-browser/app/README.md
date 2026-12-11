@@ -9,12 +9,15 @@ one-time code. When and how agents should use it is in the `browser-use` skill
 ```sh
 agent-browser start            # start the browser if needed; prints its debug port
 agent-browser status           # whether it's running, its port and tab groups
-agent-browser view             # open a window onto it (the "Agent browser" app does this)
+agent-browser view [GROUP]     # open a window onto it, on GROUP's tab if given (the "Agent browser" app does this)
 agent-browser stop             # stop the browser and its screen
 agent-browser open GROUP URL   # open URL in a new tab in tab group GROUP; prints the tab's CDP target id
 agent-browser close GROUP      # close every tab in tab group GROUP
 agent-browser tabs [--json]    # list tab groups and their tabs
 ```
+
+A link `agent-browser://GROUP` (in a chat's notes, say) does the same as
+`agent-browser view GROUP`: the "Agent browser" app handles the link type.
 
 ## Driving a tab
 

@@ -170,6 +170,16 @@ layers:
     src: artifacts/agent-browser/agent-browser.desktop
     dest: ~/.local/share/applications/agent-browser.desktop
 
+  # agent-browser://GROUP links open the viewer on that tab group. The app
+  # declares the link type, but GNOME only uses it once it's the default.
+  agent-browser-links:
+    name: agent-browser:// links
+    kind: sh
+    needs: [agent-browser-launcher]
+    up: xdg-mime default agent-browser.desktop x-scheme-handler/agent-browser
+    check: grep -qx 'x-scheme-handler/agent-browser=agent-browser.desktop' ~/.config/mimeapps.list
+    down: sed -i '/^x-scheme-handler\/agent-browser=/d' ~/.config/mimeapps.list
+
   1password-download:
     name: Download 1Password
     kind: user

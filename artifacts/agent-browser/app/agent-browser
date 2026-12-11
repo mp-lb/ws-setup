@@ -2,7 +2,7 @@
 // agent-browser: one shared Chromium for agents, on its own invisible screen.
 // See README.md next to this file.
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -11,7 +11,8 @@ import { fileURLToPath } from "node:url";
 const USAGE = `Usage:
   agent-browser start            start the browser if needed; prints its debug port
   agent-browser status           whether it's running, its port and tab groups
-  agent-browser view             open a window to watch or use it (starts it if needed)
+  agent-browser view [GROUP]     open a window to watch or use it, on GROUP's tab if given
+                                 (GROUP can be an agent-browser://GROUP link)
   agent-browser stop             stop the browser and its screen
   agent-browser open GROUP URL   open URL in a new tab in tab group GROUP; prints the tab's CDP target id
   agent-browser close GROUP      close every tab in tab group GROUP
@@ -185,6 +186,19 @@ async function closeGroup(group) {
   }, group);
 }
 
+// Brings the group's first tab to the front and expands the group.
+async function showGroup(group) {
+  const found = await inExtension(async (group) => {
+    const [g] = await chrome.tabGroups.query({ title: group });
+    if (!g) return false;
+    await chrome.tabGroups.update(g.id, { collapsed: false });
+    const [tab] = await chrome.tabs.query({ groupId: g.id });
+    await chrome.tabs.update(tab.id, { active: true });
+    return true;
+  }, group);
+  if (!found) console.error(`No tab group named ${group}; showing the browser as it is`);
+}
+
 async function listTabs() {
   return inExtension(async () => {
     const tabs = await chrome.tabs.query({});
@@ -217,10 +231,16 @@ switch (cmd) {
     printTabs(await listTabs());
     break;
   }
-  case "view":
+  case "view": {
     await start();
+    // Takes a group, or an agent-browser://GROUP link (the launcher handles those).
+    const group = args[0]?.replace(/^agent-browser:\/*/, "").replace(/\/+$/, "");
+    if (group) await showGroup(decodeURIComponent(group));
+    // A fresh window comes to the front; an old one may be hidden behind others.
+    spawnSync("pkill", ["-f", `vncviewer .*${SOCKET}`]);
     spawn("vncviewer", ["-RemoteResize=0", SOCKET], { detached: true, stdio: "ignore" }).unref();
     break;
+  }
   case "stop":
     await stop();
     console.log("Agent browser stopped");
