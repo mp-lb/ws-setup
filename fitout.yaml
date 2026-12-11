@@ -121,6 +121,13 @@ layers:
     url: https://www.spotify.com/download/
     linux: { kind: flatpak, id: com.spotify.Client }
 
+  # Fedora's package, not the Flatpak, so host tools (Playwright,
+  # agent-browser) can drive it. It's on the gnome-apps allowlist.
+  chromium:
+    name: Chromium
+    url: https://www.chromium.org/getting-involved/download-chromium/
+    linux: { kind: package, names: chromium }
+
   1password-download:
     name: Download 1Password
     kind: user
