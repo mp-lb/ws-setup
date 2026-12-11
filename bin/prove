@@ -4,17 +4,33 @@
 #   A layer that is down: up then down; down.diff must be empty.
 #   A layer that is up:   down then up; up.diff must be empty, and
 #                         removed.diff shows everything the layer adds.
-# Asks for the admin password once, at the start.
+# Asks for the admin password once, at the start; with no terminal,
+# SUDO_PASSWORD_FILE names a file holding it.
 #   bin/prove system-tuning vim keyd
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 fitout=${FITOUT:-$HOME/Work/fitout/bin/fitout}
 [ $# -gt 0 ] || { echo "usage: bin/prove LAYER..." >&2; exit 1; }
 
-sudo -v
-while true; do sudo -n true; sleep 50; done 2>/dev/null &
-keepalive=$!
-trap 'kill $keepalive 2>/dev/null' EXIT
+fitout_sudo=()
+if [ -n "${SUDO_PASSWORD_FILE:-}" ]; then
+  # A sudo first on PATH that reads the password from the file, since with
+  # no terminal sudo's ticket covers only one parent process.
+  shim=$(mktemp -d)
+  printf '#!/bin/sh\ncat %q\n' "$(realpath "$SUDO_PASSWORD_FILE")" > "$shim/askpass"
+  printf '#!/bin/sh\nSUDO_ASKPASS=%q exec /usr/bin/sudo -A "$@"\n' "$shim/askpass" > "$shim/sudo"
+  chmod 700 "$shim/askpass" "$shim/sudo"
+  fitout_path=$PATH   # fitout unlocks sudo itself from the file
+  export PATH="$shim:$PATH"
+  fitout_sudo=(--sudo-password-file "$SUDO_PASSWORD_FILE")
+  sudo true
+  trap 'rm -rf "$shim"' EXIT
+else
+  sudo -v
+  while true; do sudo -n true; sleep 50; done 2>/dev/null &
+  keepalive=$!
+  trap 'kill $keepalive 2>/dev/null' EXIT
+fi
 
 # Two snapshots each time: bin/snapshot (chosen places, contents of settings)
 # and bin/related (names matching the step anywhere, plus a deep listing of
@@ -25,7 +41,7 @@ snap() {
 }
 # Says how many lines of the wide snapshot differ between two points.
 wide() { diff "$out/$1.related.txt" "$out/$2.related.txt" > "$out/$3" || true; echo "  wide snapshot: $(grep -c '^[<>]' "$out/$3") lines differ (see $out/$3)"; }
-run() { "$fitout" "$@" --yes -f fitout.yaml </dev/null; }
+run() { PATH=${fitout_path:-$PATH} "$fitout" "$@" --yes -f fitout.yaml "${fitout_sudo[@]}" </dev/null; }
 
 for layer in "$@"; do
   out=tmp/prove/$layer
