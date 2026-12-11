@@ -128,29 +128,6 @@ layers:
     url: https://www.chromium.org/getting-involved/download-chromium/
     linux: { kind: package, names: chromium }
 
-  # Agents drive Chromium in a real window (so the user can jump in, e.g. to
-  # sign in with 1Password). GNOME's Auto Move Windows extension opens it on
-  # workspace 2, out of the way of the one in use.
-  auto-move-windows:
-    name: Auto Move Windows (GNOME extension)
-    url: https://extensions.gnome.org/extension/16/auto-move-windows/
-    linux: { kind: package, names: gnome-shell-extension-auto-move-windows }
-
-  chromium-own-workspace:
-    name: Chromium on workspace 2
-    kind: gsettings
-    schema: org.gnome.shell.extensions.auto-move-windows
-    needs: [chromium, auto-move-windows]
-    set: application-list ['chromium-browser.desktop:2']
-
-  auto-move-windows-on:
-    name: Auto Move Windows turned on
-    kind: gsettings
-    schema: org.gnome.shell
-    needs: [chromium-own-workspace]
-    add: enabled-extensions auto-move-windows@gnome-shell-extensions.gcampax.github.com
-    finish: Log out and back in so GNOME loads Auto Move Windows.
-
   1password-download:
     name: Download 1Password
     kind: user
