@@ -146,10 +146,12 @@ layers:
     url: https://tigervnc.org/
     linux: { kind: package, names: tigervnc-server-minimal tigervnc }
 
+  # Runs on Node; agents sign in through the 1Password extension (the policy)
+  # and the 1Password app it unlocks through.
   agent-browser-app:
     name: agent-browser
     kind: file
-    needs: [chromium, agent-browser-deps]
+    needs: [chromium, chromium-policies, agent-browser-deps, node, 1password]
     src: artifacts/agent-browser/app
     dest: ~/.local/lib/agent-browser
     owns:
@@ -514,18 +516,6 @@ layers:
   claude-mongodb-atlas: { kind: claude-plugin, plugin: mongodb-atlas@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
   claude-render: { kind: claude-plugin, plugin: render@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
   claude-vercel: { kind: claude-plugin, plugin: vercel@claude-plugins-official, marketplace: anthropics/claude-plugins-official, needs: [claude-code] }
-
-  # Kernel's hosted MCP server: cloud browsers for the browser-use skill.
-  # Kernel has no Claude Code plugin, so it's registered as a user MCP server.
-  # Sign in through /mcp in Claude Code the first time.
-  kernel-mcp:
-    name: Kernel MCP
-    url: https://docs.onkernel.com/mcp-server
-    kind: sh
-    up: claude mcp add -s user --transport http kernel https://mcp.onkernel.com/mcp
-    check: claude mcp get kernel >/dev/null 2>&1
-    down: claude mcp remove -s user kernel
-    needs: [claude-code]
 
   # Blender Lab's official MCP server, pinned to a release. Not on PyPI or
   # extensions.blender.org, so both halves are built from the tagged source.
