@@ -446,6 +446,13 @@ layers:
 
   task: { kind: mise-tool, tool: "aqua:go-task/task@latest" }
   typst: { kind: mise-tool, tool: typst@latest }
+  # Headless DOCX-to-PDF conversion (soffice --convert-to), which Nexus's
+  # document generation and its tests run locally. Fedora's base LibreOffice
+  # has no Writer, so soffice can't open .docx without it.
+  libreoffice-writer:
+    name: LibreOffice Writer
+    url: https://www.libreoffice.org/
+    linux: { kind: package, names: libreoffice-writer }
   render: { kind: mise-tool, tool: "github:render-oss/cli[bin=render]@latest" }
   axiom: { kind: mise-tool, tool: "github:axiomhq/cli@latest" }
   overmind: { kind: mise-tool, tool: overmind@latest }
