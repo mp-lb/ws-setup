@@ -1,4 +1,4 @@
-# ws-setup
+# computer-setup
 
 `README.md` describes this repo and its commands. Fitout's own docs are built
 in: `fitout docs`.

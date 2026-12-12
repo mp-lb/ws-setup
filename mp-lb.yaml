@@ -1,8 +1,8 @@
 # MAP Lab repo manifest. Edit this file; .simplkode/config.yaml is derived from it.
-slug: ws-setup
-name: ws-setup
+slug: computer-setup
+name: computer-setup
 type: github
-remote: mp-lb/ws-setup
+remote: mp-lb/computer-setup
 tags:
   - mp-lb
   - experiment

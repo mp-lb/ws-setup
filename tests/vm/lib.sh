@@ -1,6 +1,6 @@
 # Shared by the VM test scripts.
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-home=${WS_SETUP_TESTS:-${XDG_DATA_HOME:-$HOME/.local/share}/ws-setup-tests}
+home=${COMPUTER_SETUP_TESTS:-${XDG_DATA_HOME:-$HOME/.local/share}/computer-setup-tests}
 base=$home/base.qcow2
 cache=$home/cache    # shared into every VM at /mnt/cache
 key=$home/id_ed25519

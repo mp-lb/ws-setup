@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs ws-setup on a fresh copy of the base VM and checks it:
+# Runs computer-setup on a fresh copy of the base VM and checks it:
 #   1. fitout install of every layer (except those below), unattended
 #   2. restart, then: nothing left to do, and login shells find the CLIs
 #   3. with --uninstall: fitout uninstall of everything, then everything
@@ -28,11 +28,11 @@ done
 [ -e "$base" ] || { echo "no base VM yet: tests/vm/make-base ISO" >&2; exit 1; }
 fitout=${FITOUT_BIN:-$(command -v fitout)}
 
-gone ws-setup-test
+gone computer-setup-test
 qemu-img create -q -f qcow2 -b "$base" -F qcow2 "$home/test.qcow2"
-define ws-setup-test "$home/test.qcow2"
-virsh start ws-setup-test >/dev/null
-if [ $keep = no ]; then trap 'gone ws-setup-test; rm -f "$home/test.qcow2"' EXIT; fi
+define computer-setup-test "$home/test.qcow2"
+virsh start computer-setup-test >/dev/null
+if [ $keep = no ]; then trap 'gone computer-setup-test; rm -f "$home/test.qcow2"' EXIT; fi
 
 mkdir -p "$repo/tmp/vm-tests"
 log=$repo/tmp/vm-tests/$(date +%Y%m%d-%H%M%S).log
@@ -43,11 +43,11 @@ say "booting"
 wait_ssh
 say "copying the repo (as checked out), Fitout and ~/Downloads"
 (cd "$repo" && git ls-files -co --exclude-standard -z | tar --null -T - -czf -) |
-  vssh 'mkdir -p ws-setup && tar xzf - -C ws-setup'
+  vssh 'mkdir -p computer-setup && tar xzf - -C computer-setup'
 vssh 'mkdir -p .local/bin && cat > .local/bin/fitout && chmod +x .local/bin/fitout' < "$fitout"
 tar -C "${XDG_DOWNLOAD_DIR:-$HOME/Downloads}" --exclude='*.iso' -cf - . | vssh 'mkdir -p Downloads && tar xf - -C Downloads'
 vssh 'mkdir -p .local/state/fitout && cat > .local/state/fitout/inputs.yaml' <<'YAML'
-device-name: ws-setup-test
+device-name: computer-setup-test
 git-name: Test User
 git-email: test@example.com
 YAML
@@ -60,7 +60,7 @@ f="FITOUT_CACHE=/mnt/cache/fitout MISE_CACHE_DIR=/mnt/cache/mise npm_config_cach
 # install, restart, then check nothing is left to do and the CLIs are found.
 install_and_check() {
   say "install"
-  vssh "$f install -f ws-setup/fitout.yaml --all -y --skip $skip $*" 2>&1 | tee -a "$log" ||
+  vssh "$f install -f computer-setup/fitout.yaml --all -y --skip $skip $*" 2>&1 | tee -a "$log" ||
     fail "install"
   say "restarting"
   vssh 'sudo systemctl reboot' || true
@@ -90,4 +90,4 @@ if [ $uninstall = yes ]; then
   install_and_check "$@"
 fi
 say "PASS ($log)"
-[ $keep = no ] || echo "Kept the VM: ws-setup-test (in Boxes; ssh with tests/vm/ssh). tests/vm/clean removes it."
+[ $keep = no ] || echo "Kept the VM: computer-setup-test (in Boxes; ssh with tests/vm/ssh). tests/vm/clean removes it."

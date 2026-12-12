@@ -1,4 +1,4 @@
-# ws-setup
+# computer-setup
 
 Computer setup for Fedora, built on
 [Fitout](https://github.com/mp-lb/fitout). Every change is reversible back to
@@ -47,7 +47,7 @@ out (uncommitted changes too), Fitout and `~/Downloads`, and runs every layer
 unattended, except Flatpaks and login layers (listed
 in `tests/vm/run`). Downloads (Fitout's, dnf's, mise's and npm's) are kept in a
 cache shared by every VM, so most files are downloaded once. Everything lives in
-`~/.local/share/ws-setup-tests/`; logs go to `tmp/vm-tests/`.
+`~/.local/share/computer-setup-tests/`; logs go to `tmp/vm-tests/`.
 `FITOUT_BIN=path` tests a local Fitout build.
 
 `setup.sh` installs the latest Fitout release. To try unreleased Fitout

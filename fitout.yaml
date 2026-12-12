@@ -485,7 +485,7 @@ layers:
     name: Tool paths for bash
     kind: file
     src: artifacts/bash/path.sh
-    dest: ~/.bashrc.d/ws-setup-path.sh
+    dest: ~/.bashrc.d/computer-setup-path.sh
     needs: [mise, npm-prefix]
   forum-cli: { kind: npm, package: "@mp-lb/forum-cli" }
   zapper: { kind: npm, package: "@mp-lb/zapper" }

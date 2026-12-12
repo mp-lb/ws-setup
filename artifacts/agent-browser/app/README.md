@@ -47,7 +47,7 @@ await browser.close(); // only disconnects; the browser keeps running
   TigerVNC's `vncviewer` on that socket; the clipboard is shared.
 - Chromium (Fedora's `chromium-browser`) uses a persistent profile in
   `~/.local/share/agent-browser/profile`, so extensions and logins stay between
-  runs. ws-setup's Chromium policy installs the 1Password extension. Apps
+  runs. computer-setup's Chromium policy installs the 1Password extension. Apps
   register their browser connection (native messaging) for Chromium's default
   profile only, so `start` links those into this profile; that's how the
   extension reaches the 1Password app.
@@ -62,6 +62,6 @@ await browser.close(); // only disconnects; the browser keeps running
 - Background tabs aren't throttled, since agents work in them while another tab
   is in front.
 
-It's installed by ws-setup's `agent-browser` layers: this folder goes to
+It's installed by computer-setup's `agent-browser` layers: this folder goes to
 `~/.local/lib/agent-browser`, the command to `~/.local/bin`, and the "Agent
 browser" app to `~/.local/share/applications`.

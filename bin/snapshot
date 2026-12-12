@@ -40,6 +40,5 @@ set +e +o pipefail
   section "~/.local/bin";       ls -A ~/.local/bin
   section "~/Applications";     find ~/Applications -maxdepth 1 2>/dev/null | sort
   section "user launchers";     ls -A "${XDG_DATA_HOME:-$HOME/.local/share}/applications" 2>/dev/null
-  section "ws-setup state";     find ~/.local/state/ws-setup 2>/dev/null | sort
 } > "$out" 2>&1
 echo "Wrote $out ($(wc -l < "$out") lines)"

@@ -11,10 +11,10 @@ if [ "${1:-}" != --finish ]; then
   [ ! -e "$base" ] || { echo "$base exists; tests/vm/clean --all to start over" >&2; exit 1; }
   mkdir -p "$home"
   qemu-img create -q -f qcow2 "$base" 64G
-  define ws-setup-base "$base" "$(realpath "$iso")"
-  virsh start ws-setup-base >/dev/null
+  define computer-setup-base "$base" "$(realpath "$iso")"
+  virsh start computer-setup-base >/dev/null
   cat <<MSG
-The base VM is booting the installer. In Boxes, open ws-setup-base and:
+The base VM is booting the installer. In Boxes, open computer-setup-base and:
   1. Install Fedora to the disk, then restart.
   2. In the first-run setup, create the user "$user" (any password).
   3. Open a terminal and run: sudo systemctl enable --now sshd
@@ -23,23 +23,23 @@ MSG
   exit 0
 fi
 
-[ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C ws-setup-tests -f "$key"
+[ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C computer-setup-tests -f "$key"
 echo "Adding the test key to $user (type $user's password):"
 ssh-copy-id -i "$key" -p "$port" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$user@localhost"
 echo "Preparing the VM (type $user's password for sudo once):"
 vssh -t "sudo bash -c '
   set -e
-  echo \"$user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/ws-setup-tests
-  chmod 440 /etc/sudoers.d/ws-setup-tests
+  echo \"$user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/computer-setup-tests
+  chmod 440 /etc/sudoers.d/computer-setup-tests
   mkdir -p /mnt/cache
   grep -q \"^cache \" /etc/fstab || echo \"cache /mnt/cache virtiofs nofail 0 0\" >> /etc/fstab
   systemctl daemon-reload && mount /mnt/cache
   install -d -o $user -g $user /mnt/cache/fitout
   mkdir -p /etc/dnf/libdnf5.conf.d
-  printf \"[main]\nkeepcache=True\nsystem_cachedir=/mnt/cache/dnf\n\" > /etc/dnf/libdnf5.conf.d/90-ws-setup-tests.conf
+  printf \"[main]\nkeepcache=True\nsystem_cachedir=/mnt/cache/dnf\n\" > /etc/dnf/libdnf5.conf.d/90-computer-setup-tests.conf
   systemctl poweroff
 '" || true
-for _ in $(seq 1 60); do [ "$(virsh domstate ws-setup-base)" = "shut off" ] && break; sleep 2; done
-gone ws-setup-base
+for _ in $(seq 1 60); do [ "$(virsh domstate computer-setup-base)" = "shut off" ] && break; sleep 2; done
+gone computer-setup-base
 chmod a-w "$base"   # tests run on copies; the base never changes
 echo "Base VM ready: $base. Run tests with tests/vm/run."

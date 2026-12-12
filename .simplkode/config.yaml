@@ -1,7 +1,7 @@
 # Derived from mp-lb.yaml. Edit that file, then copy its fields here (all but name).
-slug: ws-setup
+slug: computer-setup
 type: github
-remote: mp-lb/ws-setup
+remote: mp-lb/computer-setup
 tags:
   - mp-lb
   - experiment
