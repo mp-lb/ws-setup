@@ -200,6 +200,15 @@ layers:
       leaves: /etc/yum.repos.d/1password.repo /etc/1password /opt/1Password /var/cache/libdnf5/1password-*
       groups: onepassword onepassword-mcp
 
+  # The 1Password CLI (op), from the repository the 1Password package adds.
+  # Agents use it to read and save logins; it unlocks through the app
+  # (Settings → Developer → Integrate with 1Password CLI).
+  1password-cli:
+    name: 1Password CLI
+    url: https://developer.1password.com/docs/cli/
+    needs: [1password]
+    linux: { kind: package, names: 1password-cli }
+
   sublime-text-download:
     name: Download Sublime Text
     kind: user
