@@ -429,6 +429,13 @@ layers:
     names: gtk4-devel libadwaita-devel alsa-lib-devel vulkan-headers vulkan-loader-devel glslc
     needs: [build-tools]
 
+  # Headers for Tauri apps such as simplvoice: WebKitGTK draws the web UI on
+  # Linux, and libsoup is its HTTP stack.
+  webview-dev-libs:
+    kind: package
+    names: webkit2gtk4.1-devel libsoup3-devel
+    needs: [build-tools]
+
   # CLIs
   pnpm: { kind: mise-tool, tool: pnpm@latest, needs: [node] }
   uv:
