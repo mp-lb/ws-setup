@@ -56,6 +56,9 @@ await browser.close(); // only disconnects; the browser keeps running
   its service worker over CDP. Each group gets a color from its name.
 - Closing a group never closes the browser: if those were the window's last
   tabs, a blank tab is left.
+- Chromium starts with `--disable-blink-features=AutomationControlled`, so
+  pages don't see `navigator.webdriver = true` (which remote debugging would
+  otherwise set) and bot checks like Cloudflare Turnstile let it through.
 - Background tabs aren't throttled, since agents work in them while another tab
   is in front.
 

@@ -96,6 +96,9 @@ async function startBrowser() {
     "--window-position=0,0", `--window-size=${w},${h}`,
     "--no-first-run", "--no-default-browser-check", "--password-store=basic",
     "--hide-crash-restore-bubble",
+    // Remote debugging makes Chromium report navigator.webdriver = true, which
+    // bot checks (Cloudflare Turnstile, Google sign-in) block on.
+    "--disable-blink-features=AutomationControlled",
     // Agents work in background tabs, so keep those running at full speed.
     "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows",
     "--disable-renderer-backgrounding",
